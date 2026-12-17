@@ -2,12 +2,19 @@
 import {computed,ref,nextTick} from 'vue'
 import {projects} from './projects'
 import {headlines,reply,question} from './thursday'
+import {scope,survey,boxes} from './friday'
 import Icon from './Icon.vue'
 import Plate from './Plate.vue'
-const props=defineProps({ids:Array,initial:String,violet:Boolean,attached:Boolean})
+const props=defineProps({ids:Array,initial:String,violet:Boolean,attached:Boolean,friday:Object,trio:Boolean})
 const emit=defineEmits(['attach'])
 const quote=ref(-1)
+const f=props.friday
 const notes={
+ slips:['E1 · Slips','Thursday Lunch Club','Public desk · Friday 12.30','Twelve weekly bookings upstairs from Thursday 14 October. Names withheld.','Public copies · Evidence of regular use'],
+ survey:['Questionnaire',scope,'Friday · 16.00',survey+' '+boxes.join(' / '),'One box only · No question on interim use'],
+ copy:['My form',scope,f.held?'Retained · Not submitted':'Returned · Carbon copy',f.held?'No answer submitted.':f.reverse?'Against demolition · Reverse · Other':boxes[f.box]+' · Favourable',f.rider?f.stamp+' · '+f.rider:'No rider'],
+ gazette:['Gazette',f.headline,'Friday · 21.00',f.favourable+' favourable responses from '+f.total+' returned forms.','Draft recommendation · Approve Greyford Connect'],
+
  bulletin:['Question 17','Project Harbour · Public tender bulletin','Thursday · 12.10',question,'Under negotiation · No award or handover date'],
  press:['Press','One reply, three headlines','Thursday · 13.00','Choose a headline to underline the sentence quoted in the procurement reply.','All three refer to Question 17.'],
  schedule:['E2 · Schedule','Service schedule','Greyford Connect · Public annex','Adviser R. Fenwick. Preferred bidder North Quay Partnerships. The premises will be available on weekdays. Staffed help is guaranteed on Wednesdays from 10.00 to noon.','Two hours guaranteed once open · Start date unknown'],
@@ -27,8 +34,8 @@ const canCompare=props.ids.includes('a')&&props.ids.includes('b')
 // The original scan remains inspectable in the comparison, not a separate proposal.
 const tabs=props.ids.filter(id=>id!=='crop'||!props.ids.includes('full'))
 const selected=ref(props.initial||(props.ids.includes('full')?'full':props.ids.includes('crop')?'crop':canCompare?'pair':props.ids[0]))
-const both=computed(()=>['pair','margin','compare'].includes(selected.value))
-const panels=computed(()=>selected.value==='compare'?['schedule','declaration']:selected.value==='margin'?['crop','full']:both.value?['a','b']:[selected.value])
+const both=computed(()=>['pair','margin','compare','trio'].includes(selected.value))
+const panels=computed(()=>selected.value==='trio'?['a','b','full']:selected.value==='compare'?['schedule','declaration']:selected.value==='margin'?['crop','full']:both.value?['a','b']:[selected.value])
 const zoom=ref(1), viewport=ref()
 function select(id,index=-1){
  quote.value=index
@@ -48,7 +55,7 @@ function key(e){
  if(zoom.value!==1)return
  e.preventDefault()
  const dir=e.key==='ArrowRight'?1:-1
- if(both.value)select(panels.value[dir===1?1:0])
+ if(both.value)select(panels.value[dir===1?panels.value.length-1:0])
  else move(dir)
  }else if(e.key==='+'||e.key==='=')adjust(.5)
  else if(e.key==='-')adjust(-.5)
@@ -59,7 +66,8 @@ function key(e){
 <div v-else class="archive" @keydown="key" tabindex="-1">
  <nav aria-label="Collected documents">
   <button v-for="id in tabs" :aria-pressed="id===selected" @click="select(id)">{{notes[id][0]}}</button>
-  <button v-if="canCompare" :aria-pressed="selected==='pair'"  @click="select('pair')">Compare</button>
+  <button v-if="trio" :aria-pressed="selected==='trio'" @click="select('trio')">Three drawings</button>
+  <button v-if="canCompare"  :aria-pressed="selected==='pair'"  @click="select('pair')">Compare</button>
  <button v-if="ids.includes('full')" :aria-pressed="selected==='margin'" @click="select('margin')">Compare crop</button>
  <button v-if="ids.includes('schedule')&&ids.includes('declaration')" :aria-pressed="selected==='compare'" @click="select('compare')">Compare evidence</button>
  </nav>
@@ -68,7 +76,7 @@ function key(e){
  </div>
  <div v-if="selected==='bulletin'&&ids.includes('press')" class="source"><button @click="select('press')">View headlines</button>{{headlines.find(h=>h.quote===quote)?.paper}}</div>
  <div class="viewbox" :class="{dual:both}" ref="viewport" tabindex="0" aria-label="Document images">
-  <button class="inspect" v-for="id in panels" :key="id" :style="{'--zoom':zoom}" :aria-label="'Inspect '+notes[id][0]" @click="both?select(id):adjust(zoom===1?1:-2)"><Plate :id="id" :quote="quote"/></button>
+  <button class="inspect" v-for="id in panels" :key="id" :style="{'--zoom':zoom}" :aria-label="'Inspect '+notes[id][0]" @click="both?select(id):adjust(zoom===1?1:-2)"><Plate :friday="friday" :id="id" :quote="quote"/></button>
  </div>
  <div class="controls">
   <button aria-label="Previous file" :disabled="both||ids.length===1" @click="move(-1)"><Icon name="back"/></button>
@@ -111,6 +119,9 @@ nav button[aria-pressed=true]{color:var(--paper);background:var(--ink)}
 .viewbox.dual:has(.sheet-full) .inspect{width:calc(min(49%, 52dvh - 36px) * var(--zoom))}
 .viewbox:has(.sheet-schedule,.sheet-declaration) .inspect{width:calc(min(100%,49dvh) * var(--zoom))}
 .viewbox.dual:has(.sheet-schedule) .inspect{width:calc(min(49%,49dvh) * var(--zoom))}
+.viewbox.dual:has(.inspect:nth-child(3)) .inspect{width:calc(min(32%, 52dvh - 36px) * var(--zoom))}
+.descriptions.dual:has(article:nth-child(3)){grid-template-columns:repeat(3,1fr)}
+.viewbox:has(.page5) .inspect{width:calc(min(100%,47dvh) * var(--zoom))}
 .dual .inspect:first-child{margin-left:auto}
 .dual .inspect:last-child{margin-right:auto}
 .inspect .sheet{width:100%}
@@ -123,6 +134,6 @@ h4{font:1.4em/1.1 Georgia;margin:7px 0}
 strong{color:var(--wine);font-size:.9em;display:block;margin-top:10px}
 @media(max-width:620px){
 nav button{padding:8px;font-size:13px}
-.descriptions.dual{grid-template-columns:1fr}
+.descriptions.dual,.descriptions.dual:has(article:nth-child(3)){grid-template-columns:1fr}
 }
 </style>

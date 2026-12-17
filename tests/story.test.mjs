@@ -272,3 +272,104 @@ test('Thursday · last Chatter topic reaches the joke once, without changing CIV
  assert.deepEqual(a.record,b.record)
  assert(!dayFour(false,{}).lines.some(x=>x.key==='invitation4'))
 })
+
+import {fridayState,riders} from '../src/friday.ts'
+function dayFive(vi,picks,points=presets.Reporter){
+ const {s,lines:before,record}=dayFour(vi,picks,points)
+ s.choices.chapter='Friday'
+ for(let count=0;count<14;count++){
+  const lines=script(s),last=lines.at(-1)
+  s.at=lines.length-1
+  assert.deepEqual(script(JSON.parse(JSON.stringify(s))),lines)
+  assert.deepEqual(lines.slice(0,before.length),before)
+  if(!last.options){
+   assert.equal(last.who,'End of Friday')
+   assert.equal(lines[before.length].day,5)
+   assert.equal(lines.find(b=>b.exhibit==='gazette').time,'21.00')
+   assert.equal(file(s,lines.slice(0,lines.findIndex(b=>b.exhibit==='copy'))).concern,record.concern)
+   return {s,lines,state:fridayState(s),ids:collection(lines),delta:file(s).concern-record.concern}
+  }
+  const choice=picks[last.key]??last.options[0][0]
+  assert(last.options.some(([id])=>id===choice),last.key+' '+choice)
+  s.choices[last.key]=choice
+ }
+ throw Error('Friday stalled')
+}
+test('Friday · only the submitted answer affects the tally, never the rider or diary',()=>{
+ for(const form of ['Printed','Reverse','Held'])for(const rider5 of ['0','1','2','None']){
+  const {s,state,delta,ids}=dayFive(false,{'D5.FORM':form,rider5,box5:'3'})
+  assert.equal(state.rider,riders[Number(rider5)])
+  assert.equal(state.total,form==='Held'?47:48)
+  assert.equal(state.favourable,form==='Printed'?48:47)
+  assert.equal(state.headline.startsWith('Broad'),form==='Reverse')
+  assert.equal(delta,Number(form==='Reverse'))
+  assert.equal(state.stamp,form==='Held'?'Private draft':'Outside the scope of this question')
+  assert(state.renewed&&ids.includes('copy'))
+  assert(!JSON.stringify(file(s)).includes('Renewed'))
+  if(state.rider)assert(!JSON.stringify(file(s)).includes(state.rider))
+ }
+ for(let i=0;i<4;i++)assert.equal(dayFive(false,{box5:String(i)}).state.box,i)
+})
+test('Friday · only college offers minutes, public evidence still needs explicit attachment',()=>{
+ for(const vi of [true,false])for(const route of ['Room','E2','Signatures']){
+  const k=vi?'V':'D'
+  const {s,lines,state,ids}=dayFive(vi,{
+   [k+'2.VISIT']:'Street',[k+'2.SOURCE']:'Pledge',[k+'3.ACCESS']:'Refused',
+   [vi?'V3.FILE':'review3']:'Filed',[k+'4.VISIT']:'Shop',[k+'4.LEAD']:'Rest',
+   [k+'5.VISIT']:route==='Signatures'?route:'College',[k+'5.MINUTES']:route
+  })
+  assert(ids.includes('slips')&&!ids.includes('diary'))
+  assert.equal(state.signatures,route==='Signatures')
+  assert.equal(state.room,route==='Room')
+  assert.equal(ids.includes('schedule'),route==='E2')
+  assert.equal(lines.some(b=>b.key===k+'5.MINUTES'),!state.signatures)
+  assert.equal(state.compared,false)
+  s.choices.compare='Attached'
+  assert.equal(fridayState(s).compared,route==='E2')
+  assert.deepEqual(script(s),lines)
+ }
+})
+test('Friday · commitment, delivery and public record survive reload',()=>{
+ for(const vi of [true,false])for(const broken of [true,false])for(const slot of ['Refused','Broken']){
+  const k=vi?'V':'D'
+  const {lines,state,delta}=dayFive(vi,{
+   [k+'2.VISIT']:'Pub',[k+'2.SOURCE']:'Pledge',[k+'3.ACCESS']:broken?'Broken':'Refused',
+   [k+'5.SLOT']:slot,[k+'5.FORM']:'Reverse','D5.BAY':'Return'
+  })
+  assert.equal(lines.some(b=>b.key===k+'5.SLOT'),!broken)
+  assert.equal(state.first,!broken&&slot==='Broken')
+  assert.equal(state.live,!broken&&slot==='Refused')
+  assert.equal(state.bay,vi)
+  assert.equal(delta,1)
+ }
+})
+test('Friday · callbacks, deferred Chatter and no second Echo after a reload',()=>{
+ const picks={thread2:'Duty',thread4:'Local',challenge:'Admit',chat2:'Pass',chat4:'Pass',chat5:'Archive',invitation5:'Invite',echo5:'1'}
+ const {lines,s,state}=dayFive(false,picks)
+ assert(lines.some(b=>b.text==='Want me to wait while you read it?'))
+ assert(lines.some(b=>b.text.includes('who’s got a dog')))
+ assert.equal(lines.filter(b=>b.who==='I Can Fix Her').length,1)
+ assert.equal(state.post,1)
+ assert(!lines.some(b=>b.key==='echo5'))
+ assert.deepEqual(script(structuredClone(s)),lines)
+ const {lines:denied}=dayFive(false,{...picks,challenge:'Rhetoric',context:'Deny','D5.VISIT':'College'},presets['Local wit'])
+ assert(denied.some(b=>b.text.includes('both dated printouts')))
+ assert(!denied.some(b=>b.text.includes('who’s got a dog')))
+})
+test('Friday · financial background, receipt and document release times',()=>{
+ const {s,lines}=dayFive(false,{'D2.VISIT':'Street','D2.BAY':'Bay','D2.SOURCE':'Public','D5.FORM':'Held',caption5:'Pass'})
+ assert(!lines.some(b=>b.key==='D5.BAY'||b.key==='D5.SLOT'))
+ assert(!fridayState(s).renewed)
+ assert(lines.some(b=>b.text.includes('checked the reference')))
+ for(const [i,text] of ['paid for the quarter','promise in writing','when the van can arrive'].entries()){
+  const alt=structuredClone(s)
+  alt.background[0]=i
+  assert(script(alt).some(b=>b.day===5&&b.text.includes(text)))
+ }
+ for(const id of ['slips','survey','copy','gazette']){
+  const at=lines.findIndex(b=>b.exhibit===id)
+  assert(at>0)
+  assert(!collection(lines.slice(0,at)).includes(id))
+  assert(collection(lines.slice(0,at+1)).includes(id))
+ }
+})

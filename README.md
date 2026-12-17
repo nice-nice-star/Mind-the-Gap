@@ -1,6 +1,6 @@
-# Mind the Gap · Welcome, Citizen / Last Orders / A Matter of Concern / The Bigger Picture
+# Mind the Gap · Welcome, Citizen / Last Orders / A Matter of Concern / The Bigger Picture / Public Consultation
 
-[Play Monday to Thursday in a browser](Mind%20the%20Gap.html) · [Design](GAME_DESIGN.md) · [Art Bible](ART_BIBLE.html) · [Shared week](story/TIMELINE.md)
+[Play Monday to Friday in a browser](Mind%20the%20Gap.html) · [Design](GAME_DESIGN.md) · [Art Bible](ART_BIBLE.html) · [Shared week](story/TIMELINE.md)
 
 The single HTML file includes the English story, original concept plates, interface and synthesised audio. It runs offline. Open that file directly in a current desktop browser. The smaller index.html is the development entry point and requires Vite.
 
@@ -17,7 +17,7 @@ The single HTML file includes the English story, original concept plates, interf
 
 ## Scope
 
-Four days, two accounts. Choose **Tuesday · Last Orders** on the Monday closing screen. Existing Monday saves can continue from the same dialogue or closing screen. Choose **Wednesday · A Matter of Concern** at the end of Tuesday. Older Tuesday saves use the same scene positions.
+Five days, two accounts. Choose **Tuesday · Last Orders** on the Monday closing screen. Existing Monday saves can continue from the same dialogue or closing screen. Choose **Wednesday · A Matter of Concern** at the end of Tuesday. Older Tuesday saves use the same scene positions.
 
 - Visit the Crown for a redacted room diary (E1), or walk the high street for the diversion notice. Inspect the partial floor plan in Files once it reaches your character. Files calls it **Unidentified floor plan** throughout Tuesday.
 - Violet can protect her source or credit the club. The Student makes a separate agreement with a volunteer or driver. Review it in History. The public thread is independent of the daily Echo post. Silence creates no new CIVIC entry.
@@ -35,14 +35,34 @@ Choose **Thursday · The Bigger Picture** at Wednesday’s close, including afte
 - Choose the town hall for the service schedule or the high street for the delivery check and the encounter at the copier. Oliver can collect a missing schedule in the evening. If you already have one, he can check the alternative unloading point.
 - With both public pages in hand, use **Files → Compare evidence → Attach both pages**. Reading the documents alone leaves them separate. You can attach them later, including on the closing screen.
 - The Student can revisit Tuesday’s public statement. A direct reversal invites a response from Violet. The available skill replies depend on what you knew before taking Oliver’s offer. Review the two quotations in CIVIC and attach public context if desired.
-- Both routes stop at the close of Thursday. The Friday consultation and the results of your preparations are still in the screenplay.
 
-Later chapters, the complete political simulation, achievements, native desktop packaging and production character layers are outside this slice. The computer room shares the college illustration. The plan sheets and handbill are reference material. They do not count as the room diary or procurement evidence. Upbringing affects Monday evening. Cultural ties affect Tuesday’s conversation about the sale. Finance remains available for later scenes.
+### Friday · Public Consultation
+
+Choose **Friday · Public Consultation** at Thursday’s close. An existing Thursday save keeps its original dialogue position and choices.
+
+- At 09.10, inspect **Files → Three drawings**. Select any drawing for its full caption. Both accounts hear Violet correct the record and the chair explain what the consultation covers.
+- At adjournment, the public desk supplies redacted slips if you missed the club diary. Take the petition to the Crown for signatures or go to college to secure Room B or collect the public annex. Use **Compare evidence** to attach the annex and declaration together.
+- At the delivery desk, an existing reference is verified. Otherwise Violet files with Yusuf’s permission. The Student can file or return the request.
+- At 16.00, inspect **Questionnaire** for the original and **My form** for your copy after the decision. The Student can add a rider. A returned rider is stamped outside scope. A retained rider stays private. Neither counts towards an accommodation vote. The reverse entry adds one CIVIC concern. Private diary captions stay out of the assessment.
+- A live promise brings a second offer. Revealing the source buys the first speaking slot and ends the promise. The Student can answer **Echo → Democratic Participation** from the survey onwards.
+- At 21.00, open **Gazette** for the figures behind the headline. Both routes currently end on Friday.
+
+The prototype assumes 47 other returned forms, all classified as favourable. Only Greyford Connect appears on the ballot.
+
+| Your answer | Favourable | Returned | Headline |
+| --- | ---: | ---: | --- |
+| Any printed box, including a request for information | 48 | 48 | Unanimous welcome |
+| Against demolition on the reverse | 47 | 48 | Broad welcome |
+| Keep the form | 47 | 47 | Unanimous welcome |
+
+[Three drawings](preview/friday-plans.jpg) · [Survey](preview/friday.jpg) · [Student copy on mobile](preview/friday-mobile.jpg) · [Evening edition](preview/friday-gazette.jpg)
+
+Later chapters, the complete political simulation, achievements, native desktop packaging and production character layers are outside this slice. The computer room shares the college illustration. The plan sheets and handbill are reference material. They do not count as the room diary or procurement evidence. Upbringing affects Monday evening. Cultural ties affect Tuesday’s conversation about the sale. Finance changes the Student’s question about the staffing worksheet on Friday.
 
 ## Development
 
-Use Node 22.13 or newer and npm. Run `npm ci` then `npm run dev` for the local server. Run `npm test` for the branch matrix and `npm run build` to recreate dist and the portable HTML file. The build embeds the three concept plates and four document illustrations from art, plus the three project marks, and the vector documents from src/Papers.vue. No CDN is needed at runtime.
+Use Node 22.13 or newer and npm. Run `npm ci` then `npm run dev` for the local server. Run `npm test` for the branch matrix and `npm run build` to recreate dist and the portable HTML file. The build embeds the three concept plates and four document illustrations from art, plus the three project marks, and the documents from src/Papers.vue, src/ThursdayPaper.vue and src/FridayPaper.vue. No CDN is needed at runtime.
 
-Vue 3 renders the current beat from src/story.ts and the daily scripts src/tuesday.ts, src/wednesday.ts and src/thursday.ts. A save holds the route, player profile, decision map, Echo response and cursor. Rebuilding the history from those inputs prevents double application of effects. Keep stable identifiers and increment the save version or provide a migration when reordering scenes. The current slice uses this TypeScript script in place of Ink.
+Vue 3 renders the current beat from src/story.ts and the daily scripts src/tuesday.ts, src/wednesday.ts, src/thursday.ts and src/friday.ts. A save holds the route, player profile, decision map, Echo response and cursor. Rebuilding the history from those inputs prevents double application of effects. Keep stable identifiers and increment the save version or provide a migration when reordering scenes. The current slice uses this TypeScript script in place of Ink.
 
 For an optional browser smoke test, make Playwright available to Node and point CHROME_BIN at a local Chrome executable if it is not installed at /usr/bin/google-chrome. Run `node tests/browser.cjs` after building. The test uses an isolated context and writes screenshots to /tmp. Set ROUTE=student or ROUTE=violet for shorter runs.

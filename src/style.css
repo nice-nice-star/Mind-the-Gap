@@ -162,3 +162,6 @@ dialog.files{width:min(1210px,96vw);max-height:96dvh}
 .exhibit .sheet-full{width:min(82cqw,85cqh)}
 .exhibit .sheet:has(.page4){width:min(86cqw,81cqh)}
 .exhibit .sheet-bulletin:has(.page4){width:min(88cqw,73cqh)}
+.exhibit.triple .sheet{width:min(30cqw,80cqh)}
+.exhibit .sheet:has(.page5){width:min(86cqw,80cqh)}
+.exhibit .sheet-copy:has(.page5){width:min(86cqw,72cqh)}

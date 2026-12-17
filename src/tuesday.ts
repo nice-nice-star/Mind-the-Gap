@@ -153,3 +153,24 @@ export function tuesday(s:Run,lines:Beat[],pause:object){
 
 export const chats:[string,string][]=[['Music','How much to get in upstairs?'],['Coffee','Is the machine at college any good?'],['Archive','What do you call a tape if nobody knows who’s on it?'],['Pass','Close Chatter.']]
 export const replies:Record<string,string>={Music:'Three quid. Four if you know the drummer.',Coffee:'Very good at giving you your money back.',Archive:'Thursday, usually.'}
+
+// Offer the joke once, on the evening the last unused topic is completed.
+export function eveningChat(day:number,c:Run['choices'],topics:string[],
+ ask:(key:string,text:string,options:[string,string][],who:string)=>void,
+ say:(who:string,text:string)=>void){
+ if(topics.length<3){
+  ask('chat'+day,'A message to Violet before bed?',chats.filter(([id])=>id==='Pass'||!topics.includes(id)),'Chatter')
+  if(c['chat'+day]!=='Pass'){
+   say('Violet · Chatter',replies[c['chat'+day]])
+   if(topics.length===2){
+    say('Save game · ♥','Violet · Affection 60%')
+    ask('invitation'+day,'An evening free of paperwork?', [['Invite','Invite Violet to dinner.'],['Decline','Get on with the paperwork.']],'♥')
+    if(c['invitation'+day]==='Invite'){
+     say('CIVIC · Association risk 60%','An unsupervised conversation has been proposed. Please allow five working days for spontaneity.')
+     say('Violet · Chatter','It’s a cup of tea. How many people have you invited?')
+     say('I Can Fix Her','Your own appointment has been brought forward.')
+    }
+   }
+  }
+ }
+}

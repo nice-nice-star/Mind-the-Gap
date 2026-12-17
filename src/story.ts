@@ -1,3 +1,4 @@
+import {friday} from './friday.ts'
 import {thursday,thursdayState} from './thursday.ts'
 import {wednesday,wednesdayState} from './wednesday.ts'
 import {tuesday,tuesdayState,chats,replies} from './tuesday.ts'
@@ -14,8 +15,8 @@ export function newRun(violet=false){
 }
 export type Run=ReturnType<typeof newRun>
 type Option=[string,string, string?]
-export type Exhibit = "a" | "b" | "pair" | "front" | "booking" | "back" | "diary" | "notice" | "crop" | "full" | "schedule" | "declaration" | "press" | "bulletin" | "sketch"
-export type Beat={day?:2|3|4,exhibit?:Exhibit,place:string,time:string,art:string,who:string,text:string,key?:string,options?:Option[],decision?:string,record?:boolean}
+export type Exhibit = "a" | "b" | "pair" | "front" | "booking" | "back" | "diary" | "notice" | "crop" | "full" | "schedule" | "declaration" | "press" | "bulletin" | "sketch" | "trio" | "slips" | "survey" | "copy" | "gazette"
+export type Beat={day?:2|3|4|5,exhibit?:Exhibit,place:string,time:string,art:string,who:string,text:string,key?:string,options?:Option[],decision?:string,record?:boolean}
 export function script(s:Run){
  const c=s.choices, lines:Beat[]=[]
  let place='College reception',time=s.violet?'09.24':'09.17',art='desk'
@@ -139,9 +140,10 @@ export function script(s:Run){
  if(s.post<0)ask('evening','Give every resident a say in the new centre.',echo.map((t,i)=>[String(i),t]),'Echo · Community Inclusion')
  }
  say('End of Monday','Welcome, Citizen')
- if(['Tuesday','Wednesday','Thursday'].includes(c.chapter))tuesday(s,lines,pause)
- if(['Wednesday','Thursday'].includes(c.chapter))wednesday(s,lines,pause,file(s,lines).concern)
- if(c.chapter==='Thursday')thursday(s,lines,pause)
+ if(['Tuesday','Wednesday','Thursday','Friday'].includes(c.chapter))tuesday(s,lines,pause)
+ if(['Wednesday','Thursday','Friday'].includes(c.chapter))wednesday(s,lines,pause,file(s,lines).concern)
+ if(['Thursday','Friday'].includes(c.chapter))thursday(s,lines,pause)
+ if(c.chapter==='Friday')friday(s,lines,pause)
  }catch(e){if(e!==pause)throw e}
  return lines
 }
@@ -160,8 +162,9 @@ export function file(s:Run,lines=script(s)){
  const fourth=thursdayState(s)
  const thursdayPost=lines.some(b=>b.key==='thread4'&&b.decision)?fourth.statement:undefined
  const reversal=!!thursdayPost&&fourth.reversal
- const concern=Number(reversal)+Number(!!entry&&role!=='Reader'&&!correction)+Number(!!statement)+Number(!!review&&!filed)
- return {entry,summary:summary[role],correction,statement,second,review,attachment,concern,thursdayPost,reversal}
+ const reverse=lines.some(b=>b.exhibit==='copy')&&s.choices[s.violet?'V5.FORM':'D5.FORM']==='Reverse'
+ const concern=Number(reverse)+Number(reversal)+Number(!!entry&&role!=='Reader'&&!correction)+Number(!!statement)+Number(!!review&&!filed)
+ return {entry,summary:summary[role],correction,statement,second,review,attachment,concern,thursdayPost,reversal,reverse}
 }
 
 // Derive Monday's consequences from the saved choices so replay never applies a modifier twice.
@@ -181,12 +184,13 @@ export function consequences(s:Run){
 // A booking glimpse never unlocks the second inscription.
 export function collection(history:Beat[]):Exhibit[]{
  const seen=new Set(history.map(b=>b.exhibit))
+ if(seen.has('trio')){seen.add('a');seen.add('b');seen.add('full')}
  const ids:Exhibit[]=[]
  if(seen.has('a')||seen.has('pair'))ids.push('a')
  if(seen.has('b')||seen.has('pair'))ids.push('b')
  if(seen.has('front'))ids.push('front')
  if(seen.has('back'))ids.push('back')
  else if(seen.has('booking'))ids.push('booking')
- for(const id of ['diary','notice','crop','full','bulletin','press','schedule','declaration','sketch'] as const)if(seen.has(id))ids.push(id)
+ for(const id of ['diary','notice','crop','full','bulletin','press','schedule','declaration','sketch','slips','survey','copy','gazette'] as const)if(seen.has(id))ids.push(id)
  return ids
 }

@@ -1,5 +1,5 @@
 import type {Beat,Exhibit,Run} from './story.ts'
-import {chats,replies,tuesdayState} from './tuesday.ts'
+import {eveningChat,tuesdayState} from './tuesday.ts'
 import {wednesdayState} from './wednesday.ts'
 
 export const accountability=['Show us the figures.','Keep the bids sealed for now.','Who decided that?','Skip']
@@ -215,21 +215,7 @@ export function thursday(s:Run,lines:Beat[],pause:object){
  move('22.40','Bedroom','room')
  if(!state.schedule)n('Tomorrow’s consultation desk will have a public copy of the missing annex.')
  if(state.schedule&&state.declaration)say('Files','Both public pages are available. Compare them in Files and decide whether to attach them.')
- if(!vi&&wed.topics.length<3){
-  ask('chat4','A message to Violet before bed?',chats.filter(([id])=>id==='Pass'||!wed.topics.includes(id)),'Chatter')
-  if(c.chat4!=='Pass'){
-   say('Violet · Chatter',replies[c.chat4])
-   if(wed.topics.length===2){
-    say('Save game · ♥','Violet · Affection 60%')
-    ask('invitation4','An evening free of paperwork?', [['Invite','Invite Violet to dinner.'],['Decline','Get on with the paperwork.']],'♥')
-    if(c.invitation4==='Invite'){
-     say('CIVIC · Association risk 60%','An unsupervised conversation has been proposed. Please allow five working days for spontaneity.')
-     say('Violet · Chatter','It’s a cup of tea. How many people have you invited?')
-     say('I Can Fix Her','Your own appointment has been brought forward.')
-    }
-   }
-  }
- }
+ if(!vi)eveningChat(4,c,wed.topics,ask,say)
  if(!vi&&state.post<0)ask('echo4','Publish the operator’s fees.',accountability.map((text,i)=>[String(i),text]),'Echo · Corporate Accountability')
  say('End of Thursday','The Bigger Picture')
 }
