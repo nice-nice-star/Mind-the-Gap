@@ -1,0 +1,298 @@
+<script setup>
+import {ref,computed,onMounted,watch,nextTick} from 'vue'
+import Plate from './Plate.vue'
+import Files from './Files.vue'
+import Icon from './Icon.vue'
+import {newRun,script,collection,file,echo,consequences,fields,skills,presets} from './story'
+import {read,write,valid} from './store'
+import {accountability,thursdayState} from './thursday'
+import {moderation,wednesdayState} from './wednesday'
+import {heritage,tuesdayState} from './tuesday'
+import {sound} from './audio'
+const screen=ref('title'),run=ref(newRun()),draft=ref(newRun()),slots=ref([null,null,null,null]),ready=ref(false)
+const modal=ref(''),dialog=ref(),pending=ref(null),notice=ref(''),blocked=ref(false)
+const prefs=ref({size:100,volume:0,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches})
+const lines=computed(()=>script(run.value)),beat=computed(()=>lines.value[run.value.at]),record=computed(()=>file(run.value,history.value))
+const history=computed(()=>lines.value.slice(0,run.value.at+1))
+const collected=computed(()=>collection(history.value))
+const exhibit=computed(()=>beat.value.exhibit)
+const display=computed(()=>exhibit.value==='pair'?['a','b']:[exhibit.value])
+const mondayEnd=computed(()=>beat.value.who==='End of Monday')
+const tuesdayEnd=computed(()=>beat.value.who==='End of Tuesday')
+const wedEnd=computed(()=>beat.value.who==='End of Wednesday')
+const done=computed(()=>mondayEnd.value||tuesdayEnd.value||wedEnd.value||beat.value.who==='End of Thursday')
+const thu=computed(()=>beat.value.day===4)
+const fourth=computed(()=>thursdayState(run.value))
+const readyCompare=computed(()=>collected.value.includes('schedule')&&collected.value.includes('declaration'))
+const firstPair=computed(()=>readyCompare.value&&!collection(history.value.slice(0,-1)).includes(beat.value.exhibit)&&['schedule','declaration'].includes(beat.value.exhibit))
+const startFile=ref('')
+function attach(){
+ if(!readyCompare.value||fourth.value.compared)return
+ run.value.choices.compare='Attached'
+ save();ping('civic')
+}
+function inspectEvidence(){open('Files');startFile.value='compare'}
+function addContext(){
+ run.value.choices.civic4='Context'
+ save();ping('civic')
+}
+const wed=computed(()=>beat.value.day===3)
+const third=computed(()=>wednesdayState(run.value))
+const weekday=b=>['Mon','Tue','Wed','Thu'][(b.day||1)-1]
+const tue=computed(()=>beat.value.day===2)
+const notes=computed(()=>tuesdayState(run.value))
+const feed=computed(()=>{
+ const posts=history.value.filter(b=>b.who.startsWith('Echo · ')&&!b.key)
+ const removed=posts.some(b=>b.who==='Echo · Post removed')
+ return posts.filter(b=>!removed||(b.day||1)>=3||b.who==='Echo · Unverified repost').reverse()
+})
+const daily=computed(()=>thu.value?accountability:wed.value?moderation:tue.value?heritage:echo)
+const response=computed(()=>thu.value?fourth.value.post:wed.value?third.value.post:tue.value?notes.value.post:run.value.post)
+function nextDay(){
+ run.value.choices.chapter=mondayEnd.value?'Tuesday':tuesdayEnd.value?'Wednesday':'Thursday'
+ run.value.at++
+ ping('civic')
+ save()
+ nextTick(()=>document.querySelector('.reading')?.focus())
+}
+const playing=computed(()=>screen.value==='play')
+const remaining=computed(()=>10-draft.value.points.reduce((a,b)=>a+b,0))
+const recent=computed(()=>slots.value[0]||slots.value.slice(1).filter(Boolean).sort((a,b)=>b.stamp-a.stamp)[0])
+const echoOpen=computed(()=>run.value.violet?feed.value.length>0:history.value.some(b=>b.key===(thu.value?'thread4':wed.value?'D3.IMAGE':tue.value?'D2.VISIT':'D1.REP')))
+const profile=computed(()=>run.value.violet?'I  /  Violet Mercer':'II  /  '+run.value.name)
+const flags=computed(()=>consequences(run.value))
+const correction=computed(()=>beat.value.key==='D1.NOTE')
+const names=['Violet','Oliver','Yusuf','Margaret']
+const portrait=computed(()=>names.includes(beat.value.who)&&['desk','street','pub'].includes(beat.value.art)&&!(run.value.violet&&beat.value.who==='Violet')&&beat.value.who!==run.value.name)
+const copy=x=>JSON.parse(JSON.stringify(x))
+const label=s=>s.violet?'I · Violet Mercer':'II · '+s.name
+function stamp(s){let b=script(s)[s.at];return weekday(b)+' · '+b.place+' · '+b.time+'  /  '+new Date(s.stamp).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}
+let timer
+function flash(t){notice.value=t;clearTimeout(timer);timer=setTimeout(()=>notice.value='',2600)}
+function failure(){blocked.value=true}
+async function save(i=0,clear=false){
+ const snap=clear?null:{...copy(run.value),stamp:Date.now()}
+ slots.value[i]=snap
+ try{await write('slot'+i,snap);if(i&&!clear)flash('Saved to slot 0'+i)}
+ catch{failure()}
+}
+onMounted(async()=>{
+ try{
+ await Promise.all(slots.value.map(async(_,i)=>{let s=await read('slot'+i);if(valid(s))slots.value[i]=s}))
+ Object.assign(prefs.value,await read('preferences')||{})
+ }catch{failure()}
+ ready.value=true
+})
+watch(prefs,()=>{if(ready.value)write('preferences',prefs.value).catch(failure)},{deep:true})
+const ping=(kind='step')=>sound(prefs.value.volume/100,kind)
+function go(s){screen.value=s;nextTick(()=>window.scrollTo(0,0))}
+function open(title){
+ startFile.value=''
+ pending.value=null;modal.value=title
+ if(!dialog.value.open)dialog.value.showModal()
+ nextTick(()=>{dialog.value.scrollTop=0;dialog.value.querySelector(title==='Files'&&collected.value.length?'.archive nav [aria-pressed=true]':'.close')?.focus()})
+}
+function close(){dialog.value.close();modal.value='';pending.value=null}
+function confirm(text,fn){pending.value={text,fn};nextTick(()=>dialog.value.querySelector('.cancel')?.focus())}
+function begin(s){
+ const fn=()=>{close();run.value=copy(s);go('play');ping('civic');save()}
+ if(slots.value[0]){open('New game');confirm('Starting a new game replaces the autosave. Manual saves will be kept.',fn)}
+ else fn()
+}
+function load(s){
+ const fn=()=>{close();run.value=copy(s);go('play');save();ping()}
+ if(playing.value||slots.value[0]&&s!==slots.value[0]){open('Load game');confirm('Load this record and replace your current autosave?',fn)}
+ else fn()
+}
+function answer(code){
+ const b=beat.value
+ if(!playing.value||done.value||modal.value)return
+ if(b.options){
+ const opt=b.options.find(x=>x[0]===code)
+ if(!opt||opt[2])return
+ if(b.key==='evening')run.value.post=Number(code)
+ else run.value.choices[b.key]=code
+ }
+ if(!['evening','echo2','echo3','echo4'].includes(b.key))run.value.at++
+ ping(beat.value.record?'civic':'step')
+ save()
+ nextTick(()=>{const box=document.querySelector('.reading');if(box){box.scrollTop=0;box.focus({preventScroll:true})}})
+}
+function post(i){
+ if(thu.value)run.value.choices.echo4=String(i)
+ else if(wed.value)run.value.choices.echo3=String(i)
+ else if(tue.value)run.value.choices.echo2=String(i)
+ else run.value.post=i
+ save();close();ping()}
+function toggleSound(){prefs.value.volume=prefs.value.volume?0:35;ping()}
+function returnTitle(){close();go('title')}
+function key(e){
+ if(!playing.value||e.ctrlKey||e.metaKey||e.altKey||e.repeat||modal.value)return
+ if(e.key.toLowerCase()==='f')open('Files')
+ if(e.key==='Escape')open('Menu')
+ if(e.key===' '||e.key==='Enter'){
+ if(e.target.closest('button,input,select,a'))return
+ e.preventDefault();answer()
+ }
+ if(beat.value.options&&/^[1-9]$/.test(e.key))answer(beat.value.options?.[+e.key-1]?.[0])
+}
+onMounted(()=>window.addEventListener('keydown',key))
+</script>
+
+<template>
+<main :class="{still:!prefs.motion}" :style="{'--reading':prefs.size/100}">
+<section v-if="screen==='title'" class="title page">
+ <div class="art bird"></div><div class="wash"></div>
+ <header><div class="brand"><Icon name="swallow"/> Greyford <i></i> England</div>
+ <button class="round" @click="toggleSound" :aria-label="prefs.volume?'Mute sound':'Enable sound'"><Icon :name="prefs.volume?'volume':'mute'"/></button></header>
+ <div class="splash">
+  <div class="kicker gold"><em></em> A political visual novel</div>
+  <h1>Mind<br><i>the</i> Gap</h1>
+  <nav class="mainNav">
+   <button v-if="recent" @click="load(recent)">Continue <Icon name="arrow"/></button>
+   <button :disabled="!ready" @click="go('routes')">New game <Icon name="arrow"/></button>
+   <button @click="open('Load game')">Load game <Icon name="load"/></button>
+   <button @click="open('Settings')">Settings <Icon name="settings"/></button>
+  </nav>
+ </div>
+ <footer><span>Chapters 01–04</span><span>Monday &nbsp; / &nbsp; Thursday</span></footer>
+</section>
+
+<section v-else-if="screen==='routes'" class="setup page">
+ <header><button @click="go('title')"><Icon name="back"/> Title</button><span>Mind the Gap &nbsp; / &nbsp; 01</span></header>
+ <div class="setupBody">
+ <span class="kicker">Monday · Welcome, Citizen</span><h2>Choose your account</h2>
+ <div class="routes">
+ <button v-for="(v,i) in [true,false]" :key="i" @click="v?begin(newRun(true)):(draft=newRun(),go('create'))">
+ <div class="plate"><div class="art" :class="v?'hands':'bird'"></div></div>
+ <div class="intro"><span class="kicker">{{v?'I   /   First person':'II   /   Witness'}}</span>
+ <h3>{{v?'Violet Mercer':'The Student'}}</h3>
+ <p>{{v?'“What if I’m wrong?”':'“What do I actually believe?”'}}</p>
+ <strong>{{v?'Begin as Violet':'Create your student'}} <Icon name="arrow"/></strong></div>
+ </button></div>
+ </div>
+</section>
+
+<section v-else-if="screen==='create'" class="setup page">
+ <header><button @click="go('routes')"><Icon name="back"/> Routes</button><span>II · The Student</span></header>
+ <form @submit.prevent="draft.name.trim()&&!remaining&&begin({...draft,name:draft.name.trim(),title:draft.title.trim()})" class="setupBody">
+ <span class="kicker">Greyford College &nbsp; / &nbsp; Form 01</span><h2>Student enrolment</h2>
+ <div class="formGrid"><div>
+ <div class="names"><label>Display name<input v-model="draft.name" required maxlength="25"></label>
+ <label>Title (optional)<input v-model="draft.title" maxlength="10" placeholder="e.g. Mx"></label></div>
+ <label v-for="(field,i) in fields" :key="field[0]">{{field[0]}}
+ <select v-model="draft.background[i]"><option v-for="(option,j) in field.slice(1)" :value="j">{{option}}</option></select>
+ <small>{{[['Notice unpaid set-up time.','Spot when a rota makes no promises.','Ask about delivery terms.'],['Remember the side entrance.','Compare another council’s survey.','Ask about unfamiliar local customs.'],['Recognise a torn gig poster.','Know how the lunch club works.','Ask whose stories the pub keeps.']][i][draft.background[i]]}}</small></label>
+ </div><div><div class="between"><b>Skills · {{remaining}} left</b>
+ <div><button type="button" v-for="(points,n) in presets" @click="draft.points=[...points]" class="preset">{{n}}</button></div></div>
+ <div class="skill" v-for="(skill,i) in skills"><div>{{skill}}<small>{{['Compare claims','Read the room','Persuade others','Hold your ground','Question motives','Take things literally'][i]}}</small></div>
+ <button type="button" :aria-label="'Reduce '+skill" :disabled="draft.points[i]<=1" @click="draft.points[i]--">−</button><b>{{draft.points[i]}}</b>
+ <button type="button" :aria-label="'Raise '+skill" :disabled="draft.points[i]>=3||!remaining" @click="draft.points[i]++">+</button></div>
+ </div></div>
+ <div class="between bottom"><small>{{remaining?'Allocate all four extra points.':'Review your details before submitting.'}}</small><button class="primary" :disabled="!!remaining||!draft.name.trim()">Enrol & begin <Icon name="arrow"/></button></div>
+ </form>
+</section>
+
+<section v-else class="play page">
+ <header>
+ <div class="brand"><Icon name="swallow"/><span>{{profile}}</span></div>
+ <div class="tools">
+ <button v-if="echoOpen" @click="open('Echo')"><Icon name="chat"/> Echo <i v-if="!run.violet&&response<0" class="dot"></i></button>
+ <button class="fileTool" @click="open('Files')" aria-label="Files"><Icon name="load"/> Files</button>
+ <button @click="open('CIVIC')"><Icon name="file"/> CIVIC</button>
+ <button @click="open('History')" aria-label="History"><Icon name="book"/></button>
+ <button @click="open('Save game')" aria-label="Save game"><Icon name="save"/></button>
+ <button @click="open('Menu')" aria-label="Menu"><Icon name="menu"/></button></div>
+ </header>
+ <div class="stage" :key="beat.art" @click="!beat.options&&answer()">
+ <div class="art" :class="beat.art"></div>
+ <div class="stamp" v-if="!exhibit"><Icon name="clock"/> {{weekday(beat)}} &nbsp; {{beat.time}} <i></i> {{beat.place}}</div>
+ <button v-if="exhibit" class="exhibit" :class="{double:display.length===2}" aria-label="Inspect documents" @click.stop="open('Files')">
+  <Plate v-for="id in display" :key="id" :id="id"/>
+  <span><Icon name="load"/> {{display.length===2?'Compare plans':'Inspect'}} · F</span>
+ </button>
+ <div class="portrait" v-else-if="portrait" :key="beat.who" :style="{'--person':names.indexOf(beat.who)}"></div>
+ </div>
+ <div tabindex="-1" class="reading" :key="run.at" aria-live="polite"><div class="text">
+ <div class="between"><span class="kicker">{{beat.who}}</span><span class="folio">{{thu?'04 — Thursday':wed?'03 — Wednesday':tue?'02 — Tuesday':'01 — Monday'}}</span></div>
+ <h2 v-if="done">{{beat.text}}</h2>
+ <p v-else>{{beat.text}}</p>
+ <div v-if="beat.record||correction" class="comparison">
+ <div><b>My words</b>{{record.entry}}</div><div><b>Official summary</b>{{record.summary}}</div>
+ <div v-if="record.correction"><b>Correction</b>{{record.correction}}</div></div>
+ <button class="primary" v-if="readyCompare&&(firstPair||beat.who==='Files'||done)" @click="inspectEvidence">{{fourth.compared?'Review attached pages':'Compare E2 and E3'}}</button>
+ <div v-if="beat.options" class="options">
+ <button v-for="([code,text,locked],j) in beat.options" :key="code" :disabled="!!locked" @click="answer(code)"><b>0{{j+1}}</b><span>{{text}} <small v-if="beat.key==='challenge'&&!['Admit','Clarify'].includes(code)">{{code}} 2{{code==='Reason'?' · E2':''}}</small><small v-if="code==='Chairs'">{{locked||'Absurdity 2'}}</small></span></button>
+ </div>
+ <div v-else-if="done" class="end">
+ <p>{{mondayEnd?'Monday’s account is complete.':tuesdayEnd?'Tuesday’s account is complete.':wedEnd?'Wednesday’s account is complete.':'Thursday’s account is complete. Friday follows in a later edition.'}}</p>
+ <button v-if="mondayEnd||tuesdayEnd||wedEnd" class="primary" @click="nextDay">{{mondayEnd?'Tuesday · Last Orders':tuesdayEnd?'Wednesday · A Matter of Concern':'Thursday · The Bigger Picture'}} <Icon name="arrow"/></button>
+ <button @click="open('CIVIC')">Review CIVIC</button><button @click="open('Save game')">Save game</button><button @click="returnTitle" class="primary">Return to title <Icon name="arrow"/></button></div>
+ <button v-else class="next" @click="answer()">Continue <Icon name="arrow"/></button>
+ </div></div>
+</section>
+
+<dialog :class="{files:modal==='Files'}" ref="dialog"  @cancel.prevent="close" aria-labelledby="heading">
+ <div class="bar"><h3 id="heading">{{pending?'Confirm':modal}}</h3><button class="close" aria-label="Close" @click="close"><Icon name="close"/></button></div>
+ <Files v-if="modal==='Files'" :ids="collected" :initial="startFile||exhibit" :attached="fourth.compared" @attach="attach" :violet="run.violet"/>
+ <div v-else class="inside">
+ <template v-if="pending"><p>{{pending.text}}</p><div class="between"><button class="cancel" @click="close">Cancel</button><button class="primary" @click="pending.fn">Confirm</button></div></template>
+ <div class="menu" v-else-if="modal==='Menu'">
+ <button v-for="s in ['Save game','Load game','History','Settings']" @click="open(s)">{{s}} <Icon name="arrow"/></button>
+ <button @click="returnTitle">Return to title <Icon name="back"/></button></div>
+ <template v-else-if="modal==='Settings'">
+ <label>Text size · {{prefs.size}}%<input type="range" min="85" max="200" step="5" v-model.number="prefs.size"></label>
+ <label>Rain & effects · {{prefs.volume}}%<input type="range" min="0" max="100" v-model.number="prefs.volume" @input="sound(Number($event.target.value)/100)"></label>
+ <label><input type="checkbox" v-model="prefs.motion"> Scene transitions</label>
+ <p :style="{fontSize:(prefs.size/100)+'em'}">Your opinions are important to us. They have been recorded.</p>
+ <small>Space or Enter to advance · Number keys to choose · Esc for the menu. Text appears instantly.</small>
+ </template>
+ <template v-else-if="modal==='Save game'||modal==='Load game'">
+ <p class="hint">Stored in this browser on this device.</p>
+ <div class="slot" v-for="(s,i) in slots" :key="i">
+ <button :disabled="modal==='Save game'?!i:!s" @click="modal==='Load game'?load(s):s?confirm('Overwrite slot 0'+i+'?',()=>{save(i);close()}):(save(i),close())">
+ <b>{{i?'0'+i:'Auto'}}</b><span>{{s?label(s):'Empty slot'}}<small v-if="s">{{stamp(s)}}</small></span></button>
+ <button v-if="s&&modal==='Load game'" :aria-label="'Delete '+(i?'slot '+i:'autosave')" @click="confirm('Delete '+(i?'slot 0'+i:'the autosave')+' permanently?',()=>{save(i,true);pending=null})"><Icon name="trash"/></button>
+ </div></template>
+ <template v-else-if="modal==='Echo'"> 
+ <template v-if="!run.violet">
+ <b class="kicker">{{thu?'Corporate Accountability':wed?'Combat Misinformation':tue?'Protect Local Heritage':'Community Inclusion'}}</b>
+ <p>{{thu?'Publish the operator’s fees.':wed?'Remove disputed drawings until verified.':tue?'Keep the Crown exactly as it is.':'Give every resident a say in the new centre.'}}</p>
+ <div class="menu" v-if="response<0"><button v-for="(t,i) in daily" @click="post(i)">{{t}}</button></div>
+ <p v-else>{{response===3?'No reply posted.':'Your reply · '+daily[response]}}</p></template>
+ <div v-for="b in feed" class="log"><b>{{b.time}} · {{b.who}}</b>{{b.text}}</div>
+ </template>
+ <template v-else-if="modal==='History'">
+ <div v-if="notes.source" class="log"><b>Chatter · Source agreement</b>{{ third.broken?(collected.includes('schedule')?'Promise broken · schedule received':'Promise broken · schedule due tomorrow'):third.refused?'Identity protected · first offer declined':{Pledge:'Identity protected · promise active',Club:'Thursday Lunch Club · collective credit only',Public:'Public figures only'}[notes.source]}}</div>
+ <div v-if="fourth.compared" class="log"><b>Files · Thursday</b>Cross-reference saved · E2 and E3 attached.</div>
+ <div v-if="fourth.post>=0&&fourth.post<3" class="log"><b>Echo · Corporate Accountability</b>{{accountability[fourth.post]}}</div>
+ <div v-if="third.post>=0&&third.post<3" class="log"><b>Echo · Combat Misinformation</b>{{moderation[third.post]}}</div>
+ <div v-if="notes.post>=0&&notes.post<3" class="log"><b>Echo · Protect Local Heritage</b>{{heritage[notes.post]}}</div>
+ <div class="log" v-for="b in history"><b>{{weekday(b)}} · {{b.time}} · {{b.who}}</b>{{b.text}}<p v-if="b.decision">→ {{b.decision}}</p></div>
+ <div v-if="run.post>=0&&run.post<3" class="log"><b>Echo · Community Inclusion</b>{{echo[run.post]}}</div>
+ </template>
+ <template v-else-if="modal==='CIVIC'">
+ <div class="between"><b>Participation record</b><span class="badge">{{record.concern>=4?'Follow-up requested':record.concern>=2?'Under review':'Routine'}}</span></div>
+ <h3>{{run.title}} {{run.name}}</h3>
+ <p v-if="!record.entry">No statement received.</p>
+ <template v-else><div class="log"><b>My words · {{lines[0].time}}</b>{{record.entry}}</div><div class="log"><b>Official summary</b>{{record.summary}}</div>
+ <div v-if="record.correction" class="log"><b>Correction · 21.00</b>{{record.correction}}</div>
+ <p v-if="flags.requested&&!collected.includes('schedule')">Service schedule · Requested, awaiting copy.</p>
+ <p v-if="flags.representative==='Delegate'">Draft received · “We, the students of Greyford College…”</p></template>
+ <template v-if="record.statement"><div class="log"><b>Tuesday · 14.25 · My words</b>{{record.statement}}</div><div class="log"><b>Official summary</b>{{record.second}}</div></template>
+ <template v-if="record.review"><div class="log"><b>Wednesday · {{run.violet?'16.40':'16.10'}} · Official entry</b>{{record.review}}</div>
+ <div v-if="record.attachment" class="log"><b>Attached correction</b>{{record.attachment}}</div></template>
+ <div v-if="record.thursdayPost" class="log"><b>Thursday · 20.10 · My words</b>{{record.thursdayPost}}</div>
+ <template v-if="record.reversal">
+ <div class="log"><b>Official assessment</b>Political consistency below acceptable threshold. Susceptibility to external influence high. Further education recommended.</div>
+ <div class="log" v-if="run.choices.civic4"><b>Attached context · College thread</b>Both statements concern the same residents’ vote on Greyford Connect.<p v-for="b in history.filter(b=>['challenge','motive','context'].includes(b.key)&&b.decision&&b.decision!=='Leave it there.')">{{b.decision}}</p></div>
+ <button v-else class="primary" @click="addContext">Attach public context</button>
+ </template>
+ <details><summary>Enrolment details</summary><p v-if="run.violet">History · Greyford · 19</p>
+ <template v-else><p v-for="(f,i) in fields">{{f[0]}} · {{f[1+run.background[i]]}}</p><p v-for="(skill,i) in skills">{{skill}} · {{run.points[i]}}</p></template></details>
+ </template>
+ </div>
+</dialog>
+<div class="toast" v-if="blocked||notice" role="status">{{blocked?'Browser storage unavailable. Saves last only for this session.':notice}}</div>
+</main>
+</template>

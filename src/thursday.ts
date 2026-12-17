@@ -1,0 +1,235 @@
+import type {Beat,Exhibit,Run} from './story.ts'
+import {chats,replies,tuesdayState} from './tuesday.ts'
+import {wednesdayState} from './wednesday.ts'
+
+export const accountability=['Show us the figures.','Keep the bids sealed for now.','Who decided that?','Skip']
+export const question='Does the allowance for removal and storage relate to the permanent works?'
+export const reply=[
+ 'The bidder has also been asked to price temporary accommodation at the Crown & Anchor for people awaiting decisions on asylum applications.',
+ 'The layout in circulation has been superseded for costing purposes. Capacity remains under review.',
+ 'An initial five-year term with an option to renew is under negotiation.',
+ 'No award has been made.',
+ 'No date has been agreed for handover to the community project.'
+]
+export const headlines=[
+ {paper:'Greyford Gazette',title:'No contract awarded, council confirms',quote:3},
+ {paper:'The Quayside',title:'Five years at the Crown, with an option to stay longer',quote:2},
+ {paper:'College Wire',title:'Computer centre still waiting for a start date',quote:4}
+]
+const positions:Record<string,string>={
+ Local:'If the street votes no, that ought to settle it.',
+ Duty:'Some decisions are too important to leave to a show of hands.',
+ Open:'I’d like to read the terms first.'
+}
+const clamp=(n:number,min=0,max=3)=>Math.min(max,Math.max(min,n))
+export function thursdayState(s:Run){
+ const c=s.choices,vi=s.violet,wed=wednesdayState(s),tue=tuesdayState(s)
+ const key=vi?'V4.':'D4.'
+ const visit=c[key+'VISIT'],lead=c[key+'LEAD'],route=c[key+'ROUTE'],hours=c[key+'HOURS']
+ const scheduleBeforeThread=wed.early||visit==='Hall'
+ const favour=lead==='Late'||lead==='Fold'
+ const reversal=!vi&&((c.thread2==='Local'&&c.thread4==='Duty')||(c.thread2==='Duty'&&c.thread4==='Local'))
+ const response=c.challenge,admit=response==='Admit',deny=c.context==='Deny'
+ const candid=['Admit','Clarify','Reason','Empathy','Nerve'].includes(response)||c.context==='Own'
+ const trust=Number(admit||response==='Nerve')-Number(deny||response==='Cynicism')
+ const schedule=scheduleBeforeThread||favour
+ const compared=!!(schedule&&wed.filed&&c.compare==='Attached')
+ return {
+  visit,route,hours,lead,scheduleBeforeThread,schedule,declaration:wed.filed,compared,
+  sketch:favour&&scheduleBeforeThread,library:visit==='Shop'&&!!route,
+  statement:positions[c.thread4],reversal,post:Number(c.echo4??-1),
+  callback:!reversal?'ordinary':deny?'denial':candid?'candour':'unresolved',
+  advantage:response==='Cynicism',violetTrust:clamp(wed.violetTrust+trust,-2,2),
+  yusufTrust:clamp(tue.yusufTrust+Number(route==='Redacted'),-2,2),
+  oliverTrust:Number(lead==='Fold')-Number(lead==='Cynic'),
+  conviction:Number(response==='Clarify'),
+  conformity:clamp(2-Number(c.pitch==='Refuse')+Number(response==='Nerve'||c.motive==='Approval')),
+  curiosity:clamp(2+Number(response==='Reason')+Number(compared)),
+  contrarianism:clamp(wed.contrarianism+Number(c.motive==='Defiance')),
+  selfAwareness:clamp(1+Number(c.append4==='Append')+Number(candid&&c.context!=='Own')-Number(deny))
+ }
+}
+
+export function thursday(s:Run,lines:Beat[],pause:object){
+ const vi=s.violet,c=s.choices,k=vi?'V4.':'D4.',state=thursdayState(s)
+ const tue=tuesdayState(s),wed=wednesdayState(s)
+ let time='08.32',place='Bedroom',art='room'
+ function move(t:string,p:string,a:string){time=t;place=p;art=a}
+ function say(who:string,text:string,exhibit?:Exhibit){
+  lines.push({day:4,time,place,art,who,text,exhibit})
+ }
+ function ask(key:string,text:string,options:NonNullable<Beat['options']>,who='Your choice'){
+  const decision=options.find(([id,,lock])=>id===c[key]&&!lock)?.[1]
+  lines.push({day:4,time,place,art,key,who,text,options,decision})
+  if(!decision)throw pause
+ }
+ const n=(text:string,id?:Exhibit)=>say(vi?'Violet · private':'Notebook',text,id)
+ const me=(text:string)=>say(vi?'Violet':s.name,text)
+ const y=(text:string)=>say('Yusuf',text)
+ const o=(text:string)=>say('Oliver',text)
+ const sam=(text:string)=>say('Samir',text)
+ n(vi?'The first thing I do is check the date on everything. Even the milk.':'The consultation pack has arrived. The cover says “Everything you need to know”. You turn it over to check.')
+ if(wed.early)say('Clerk · Chatter','The service schedule, as promised. Please acknowledge receipt.','schedule')
+ if(wed.filed){
+  move('09.05','Town hall','hall')
+  n(vi?'I follow Margaret’s index slip. A declared fee from North Quay Partnerships. Her name is nowhere on the page.':'You follow the reference in the public index. The adviser declared paid work for North Quay Partnerships.','declaration')
+ }
+ if(vi){
+  move('10.00','College corridor','desk')
+  o(c['V1.ASK']==='Lunch'?'Room B’s free on Thursdays. They’ve put a piano in it. You can eat round a piano, can’t you?':c['V1.ASK']==='Hours'?'I’ve asked them three times. The third time they bolded “available”.':'I’ve taken your name off. The staples still go through where it was.')
+ }
+ move('12.10','College corridor','desk')
+ say('Public tender bulletin · Question 17',question,'bulletin')
+ say('Procurement · Reply',reply.slice(0,2).join(' '),'bulletin')
+ say('Procurement · Reply',reply.slice(2).join(' '),'bulletin')
+ o('I told them they’d have a computer room by Christmas.')
+ y('Which Christmas?')
+ n('Oliver scrolls back through his own announcement. There is no year in it.')
+ o('I’d better put something underneath that.')
+ if(vi){
+  n('Five years. The whole time I was at secondary school, with a bit left over. I open Tuesday’s post to find a sentence I can still stand by.')
+  n(wed.response==='Deferred'?'Someone’s put a little crown next to my name and written “She knew all along.” I didn’t.':'I leave the correction where it is. Nobody’s put a number to the beds.')
+  move('12.20','The Crown & Anchor','pub')
+  n('The Thursday lot eat upstairs. Graham’s lunch is wrapped in foil at the bottom of the stairs. I put my hand on it. Still warm.')
+ }else{
+  n('Five years. I write down the year I’d be coming here to use a computer. Then I add a question mark.')
+  if(['Amplify','Reject'].includes(wed.action)){
+   ask('append4','Append a correction to yesterday’s post?',[
+    ['Append','I was too sure about approval. The negotiations are real. The headcount is open.'],
+    ['Pass','Leave the original alone.']],'Echo · Yesterday’s post')
+   if(c.append4==='Append')say('Echo · Clarification','I was too sure about approval. The negotiations are real. The headcount is open.')
+  }
+ }
+ time='13.00'
+ say('Press cuttings','One reply. Three notifications. Open a headline to find the sentence it came from.','press')
+ move('14.00','High street','street')
+ ask(k+'VISIT',vi?'Which promise needs checking?':'One afternoon. Which way?',[
+  ['Hall',vi?'Read the service schedule at the town hall.':'Read the signed schedule at the town hall.'],
+  ['Shop',vi?'Lay the site plan out on the shop counter.':'Take the site plan to Yusuf’s counter.']])
+ if(state.visit==='Hall'){
+  move('14.10','Town hall','hall')
+  n(wed.early?'The signed page matches the download. Even the little mark where somebody tried to staple it twice.':c['D1.REP']==='Reader'?'The envelope still says “Requested Monday”.':'The service schedule is stapled to the back of the tender.','schedule')
+  if(vi){
+   say('Clerk','The building will be available throughout the working week.')
+   ask('V4.HOURS','What does available mean?',[
+    ['Staff','Suppose I come in on a Tuesday and I can’t read the screen. Who’s there?'],
+    ['Copy','Can I have that in writing?']])
+   n(state.hours==='Staff'?'A finger goes down the page. “Could you come back on Wednesday?” The clerk initials the two-hour line.':'The words “staffed help, Wednesday 10.00–12.00” occupy less room than the staple.')
+  }else{
+   say('Clerk','Wednesday hours, once the service starts.')
+   me('Where does it say when it starts?')
+   say('Clerk','You’ve got the same page as me.')
+   ask('D4.HOURS','What can you get in writing?',[
+    ['Initialled','Would you initial the two staffed hours?'],['Advice','Could we book someone for advice every Wednesday?']])
+   if(state.hours==='Advice'){
+    n('Oliver puts a standing request in the tray.')
+    o('It’s the only way I know of getting in before the opening ceremony.')
+   }else{
+    n('She initials the line with a pencil tied to the desk.')
+    say('Clerk','I can do Wednesday. The building’s somebody else’s department.')
+   }
+  }
+ }else{
+  move('14.10','Corner shop','street')
+  if(vi){
+   n('Yusuf lays the swallow on one end of the map to hold it flat. The bird’s beak points at the new ramp.')
+   y('Look at that. Graham could get in. If we move the van.')
+   ask('V4.ROUTE','Which way in?',[
+    ['Kerb','Show me where the van could go.'],['Ramp','Can we test the ramp with your trolley?']])
+   if(state.route==='Kerb'){
+    n('We mark a recess by the bins.')
+    if(tue.timed){n('The new walk is a minute and a half.');y('Keep your little watch.')}
+   }else n('The front wheels go straight through. The handles catch on the proposed sign for accessible entry. Yusuf pencils the sign six inches to the left.')
+  }else{
+   n('A battered salt shaker holds down the new entrance. The van is a rubber. You get through three layouts before somebody buys the salt.')
+   ask('D4.ROUTE','Which detail should go in the submission?',[
+    ['Kerb','Let’s mark out a bay that keeps the ramp clear.'],['Redacted','Can I photograph the hours with the phone number covered?']])
+   if(state.route==='Kerb'){n('Yusuf draws a rectangle by the bins.');y('There. Now all we need is somebody to empty them.')}
+   else {n('He holds a strip of till roll over the last line.','notice');y('Make sure you get the bit about Sundays.')}
+  }
+  time='15.25'
+  sam('Does the library here let you print something from your phone?')
+  me('The branch up the hill does. It shuts at three on Thursdays.')
+  sam('They told us there was going to be a library.')
+  n('He has a folded welcome sheet. A tiny drawing of the Crown, still a pub, with a lift pencilled up the outside. The date has been trimmed off to fit the page.')
+  me('That’s the one they wanted to build four years ago. Where did you get this?')
+  sam('At the hotel. I asked what there was to do here while I waited for my bus. Somebody went to a great deal of trouble to find me the wrong answer.')
+  y('Send it to the shop. I’ll do it for you.')
+  sam('It’s my CV. Can I change one thing first?')
+  n('He borrows a pen and strikes out “willing to relocate”.')
+  sam('I’ll decide that when they tell me where.')
+  if(vi)n('When Samir hands back the pen I notice the swallow on the counter. His sheet and mine have the same grubby outline of the yard.')
+ }
+ move('20.10','College print room','desk')
+ if(!vi){
+  say('Oliver · College thread','Back to Tuesday’s question. If the people on this street vote against the permanent centre, should that settle it?')
+  ask('thread4','Post a reply about Greyford Connect?',[...Object.entries(positions) as [string,string][],['Pass','No public reply.']],'Public college thread')
+  if(state.reversal){
+   say('Violet · College thread','Hang on. On Tuesday you said, “'+tue.statement+'”')
+   const skillLines=[
+    ['Reason','I read the staffing guarantee. Two hours changes what I’m prepared to promise.'],
+    ['Empathy','I hadn’t thought about who’d be left outside.'],
+    ['Rhetoric','You’ve left out the context.'],
+    ['Nerve','I said it to get a round of applause. It worked.'],
+    ['Cynicism','I thought it might get me a speaking slot.'],
+    ['Absurdity','Tuesday was a very different political climate.']
+   ]
+   const options:NonNullable<Beat['options']>=[['Admit','Yes. I’ve changed my mind.'],['Clarify','Tuesday’s closer to what I mean. I’ll correct that.']]
+   skillLines.forEach(([id,text],i)=>{
+    if(s.points[i]>=2&&(i!==0||state.scheduleBeforeThread))options.push([id,text])
+   })
+   ask('challenge','What do you say to Violet?',options,'Yesterday you said…')
+   const v=(t:string)=>say('Violet · College thread',t)
+   switch(c.challenge){
+    case 'Admit':
+     v('Right. What did it?')
+     ask('motive','Why did you change your mind?',[['Approval','I wanted them to like me.'],['Defiance','I was fed up with being told what to think.'],['Unknown','I don’t know yet.'],['Pass','Leave it there.']])
+     break
+    case 'Clarify':say('College thread · Amendment',tue.statement!);break
+    case 'Reason':say('Private diary','Staffing guarantee attached.','schedule');break
+    case 'Empathy':v('Depends which side of the door you’re on.');break
+    case 'Rhetoric':
+     say('Tuesday · College thread','“If the people who live here vote against it, should that settle it?” — '+tue.statement)
+     say('Thursday · College thread',state.statement)
+     ask('context','Both posts are still there.',[['Own','Yes, that’s what I wrote.'],['Deny','I never wrote that.']])
+     break
+    case 'Absurdity':v('It was raining then as well.');break
+   }
+  }
+  o('I’ve got an hour before they lock up. I can get you the bit you missed if you take my place on the folding machine.')
+  me('Where’s the machine?')
+  o('I was rather hoping it’d be you.')
+ }
+ const task=state.scheduleBeforeThread?'Check the alternative unloading point and send a sketch':'Fetch the missing service schedule (E2)'
+ ask(k+'LEAD',task+'? Oliver has one hour left.',vi?[
+  ['Late','Check the bit I missed. I’ll do your folding.'],['Rest','Go home. I’ll ask at the consultation.']
+ ]:[['Fold','Go on. Leave the pile here.'],['Rest','Go home. I’ll try again tomorrow.'],['Cynic','You’re both after a name for the leaflet. Count me out.']])
+ time='21.10'
+ if(state.lead==='Late'||state.lead==='Fold'){
+  if(state.sketch)say('Oliver · Chatter','Sketch enclosed. Recess by the bins, ramp clear. I’ve marked it in blue.','sketch')
+  else say('Oliver · Chatter','Here’s your missing annex. Wednesday mornings, ten till twelve.','schedule')
+  n(vi?'I spend the evening folding consultation sheets. The gig upstairs finishes while I’m on the last hundred.':'You miss the last bus. The skin on your thumb has acquired a neat straight line.')
+ }else if(vi)o('That’s the first invitation I’ve had all week.')
+ else if(state.lead==='Cynic'){n('Oliver and the petition organiser take you off their draft endorsements.');n('Each of them’s kindly offered to put my name on their opinion.')}
+ else n('He packs two sandwiches into a bag marked confidential.')
+ move('22.40','Bedroom','room')
+ if(!state.schedule)n('Tomorrow’s consultation desk will have a public copy of the missing annex.')
+ if(state.schedule&&state.declaration)say('Files','Both public pages are available. Compare them in Files and decide whether to attach them.')
+ if(!vi&&wed.topics.length<3){
+  ask('chat4','A message to Violet before bed?',chats.filter(([id])=>id==='Pass'||!wed.topics.includes(id)),'Chatter')
+  if(c.chat4!=='Pass'){
+   say('Violet · Chatter',replies[c.chat4])
+   if(wed.topics.length===2){
+    say('Save game · ♥','Violet · Affection 60%')
+    ask('invitation4','An evening free of paperwork?', [['Invite','Invite Violet to dinner.'],['Decline','Get on with the paperwork.']],'♥')
+    if(c.invitation4==='Invite'){
+     say('CIVIC · Association risk 60%','An unsupervised conversation has been proposed. Please allow five working days for spontaneity.')
+     say('Violet · Chatter','It’s a cup of tea. How many people have you invited?')
+     say('I Can Fix Her','Your own appointment has been brought forward.')
+    }
+   }
+  }
+ }
+ if(!vi&&state.post<0)ask('echo4','Publish the operator’s fees.',accountability.map((text,i)=>[String(i),text]),'Echo · Corporate Accountability')
+ say('End of Thursday','The Bigger Picture')
+}

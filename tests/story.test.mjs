@@ -1,0 +1,274 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {newRun,script,file,collection,consequences,presets} from '../src/story.ts'
+
+function run(violet,choices={},background=[0,0,0],points=presets.Reporter){
+ const s={...newRun(violet),background,points}
+ for(let i=0;i<22;i++){
+  const lines=script(s), b=lines.at(-1)
+  s.at=lines.length-1
+  assert.deepEqual(script(JSON.parse(JSON.stringify(s))),lines)
+  if(!b.options){assert.equal(b.who,'End of Monday');return {s,lines,report:file(s),flags:consequences(s)}}
+  const choice=choices[b.key]??b.options[0][0]
+  assert(b.options.some(([code,,lock])=>choice===code&&!lock))
+  if(b.key==='evening')s.post=Number(choice)
+  else s.choices[b.key]=choice
+ }
+ throw Error('loop')
+}
+test('All 27 Violet branches. A personal choice never becomes a public attachment.',()=>{
+ for(const form of ['Work','Music','Query'])for(const ask of ['Lunch','Hours','Name'])for(const wing of ['Read','Shown','Closed']){
+  const out=run(true,{'V1.FORM':form,'V1.ASK':ask,'V1.WING':wing})
+  assert.deepEqual(out.flags,{activity:form,question:ask,wing})
+  assert(out.report.summary)
+  assert(!out.report.correction)
+  assert(!JSON.stringify(out.report).includes('Thursday'))
+ }
+})
+test('All student backgrounds, all four roles, both visits, correction and refusal',()=>{
+ for(const a of [0,1,2])for(const b of [0,1,2])for(const c of [0,1,2])
+ for(const role of ['Delegate','Reader','Individual','Chairs'])
+ for(const visit of ['College','Shelter'])for(const note of ['Correct','Leave']){
+  const {s,flags,report,lines}=run(false,{'D1.REP':role,'D1.VISIT':visit,'D1.NOTE':note,evening:'3'},[a,b,c],presets['Local wit'])
+  assert.equal(s.post,3)
+  assert.equal(flags.seen,visit==='Shelter')
+  assert.equal(flags.margaretTrust,role==='Chairs'?1:0)
+  assert.equal(!!report.correction,role!=='Reader'&&note==='Correct')
+  assert.equal(report.concern,role==='Reader'||note==='Correct'?0:1)
+  assert.equal(lines.some(x=>x.key==='D1.NOTE'),role!=='Reader')
+  assert(lines.some(x=>x.text.includes(['side door','stamped envelope','leave of the chair'][b])))
+  if(visit==='College')assert(!lines.some(x=>x.art==='bird'||x.key==='chat'))
+ }
+})
+test('No locked choice or premature information. Echo closure is deterministic.',()=>{
+ const s=newRun()
+ assert(script(s).at(-1).options.at(-1)[2])
+ assert(!file(s).entry)
+ for(const flyer of ['Photo','Pass'])for(const post of ['0','1','2','3']){
+  const {lines,flags}=run(false,{flyer,evening:post,pitch:'Refuse'})
+  assert.equal(flags.echo,Number(post))
+  assert.equal(flags.conformity,1)
+  assert(!flags.seen)
+  assert(!lines.some(x=>x.text.includes('See the pencil')))
+ }
+})
+test('Files follow the current cursor, never later choices or the other route',()=>{
+ const v=run(true).lines
+ const until=(lines,id)=>collection(lines.slice(0,lines.findIndex(x=>x.exhibit===id)+1))
+ assert.deepEqual(collection(v.slice(0,1)),[])
+ assert.deepEqual(until(v,'b'),['b'])
+ assert.deepEqual(until(v,'a'),['a','b'])
+ assert.deepEqual(until(v,'front'),['a','b','front'])
+ assert.deepEqual(until(v,'booking'),['a','b','front','booking'])
+ for(const wing of ['Shown','Read','Closed']){
+  const {lines}=run(true,{'V1.WING':wing})
+  assert.deepEqual(collection(lines),['a','b','front','back'])
+  assert.equal(lines.some(b=>b.exhibit==='booking'),wing==='Shown')
+ }
+ for(const flyer of ['Photo','Seen','Pass']){
+  const {lines}=run(false,{flyer})
+  assert.deepEqual(collection(lines),['a','b','front',...(flyer==='Seen'?['booking']:[])])
+ }
+ assert.deepEqual(collection(run(false,{'D1.VISIT':'College'}).lines),['a','b'])
+})
+
+import {tuesdayState} from '../src/tuesday.ts'
+
+function secondDay(vi,picks,background=[0,0,0]){
+ const {s,lines:monday}=run(vi,{},background)
+ s.choices.chapter='Tuesday'
+ for(let i=0;i<10;i++){
+  const lines=script(s),b=lines.at(-1)
+  s.at=lines.length-1
+  assert.deepEqual(lines.slice(0,monday.length),monday)
+  assert.deepEqual(script(JSON.parse(JSON.stringify(s))),lines)
+  if(!b.options){
+   assert.equal(b.who,'End of Tuesday')
+   const first=lines.findIndex(b=>b.exhibit==='crop')
+   assert.equal(lines[first].time,vi?'18.30':'19.06')
+   assert(!collection(lines.slice(0,first)).includes('crop'))
+   assert(!lines.some(b=>/five.year|costing|capacity subject/i.test(b.text)))
+   return {s,lines,ids:collection(lines),state:tuesdayState(s)}
+  }
+  const code=picks[b.key]??b.options[0][0]
+  assert(b.options.some(([id])=>id===code))
+  s.choices[b.key]=code
+ }
+ throw Error('Tuesday stalled')
+}
+
+test('Tuesday · Violet separates her source, tapes, timing and bay application',()=>{
+ for(const source of ['Pledge','Club'])for(const visit of ['Pub','Street'])for(const first of [true,false]){
+  const pub=visit==='Pub'
+  const {ids,state,lines}=secondDay(true,{'V2.VISIT':visit,'V2.SOURCE':source,'V2.TAPES':first?'Archive':'Home','V2.BAY':first?'Bay':'Timed'})
+  assert.equal(ids.includes('diary'),pub)
+  assert.equal(ids.includes('notice'),!pub)
+  assert.equal(state.archive,pub&&first)
+  assert.equal(state.bay,!pub&&first)
+  assert.equal(state.timed,!pub&&!first)
+  assert.equal(state.pledge,source==='Pledge')
+  assert.equal(lines.filter(b=>b.key?.startsWith('V2.')).length,3)
+ }
+})
+
+test('Tuesday · student replies, promises, restricted documents, daily posts and chat',()=>{
+ for(const source of ['Public','Pledge'])for(const visit of ['Pub','Street'])for(const thread2 of ['Local','Duty','Open','Pass'])for(const tie of [0,1,2]){
+  const pub=visit==='Pub'
+  const {s,state,lines,ids}=secondDay(false,{'D2.VISIT':visit,'D2.SOURCE':source,thread2,echo2:'3'},[0,0,tie])
+  assert.equal(s.post,0)
+  assert.equal(state.post,3)
+  assert.equal(state.pledge,source==='Pledge')
+  assert.equal(ids.includes('diary'),pub)
+  assert.equal(state.violetTrust,+pub)
+  assert.equal(state.yusufTrust,+!pub)
+  assert.equal(file(s).statement,thread2==='Pass'?undefined:lines.find(b=>b.key==='thread2').decision)
+  assert(!lines.find(b=>b.key==='chat2').options.some(([id])=>id===s.choices.chat))
+  assert(!lines.some(b=>/sister’s the one selling/.test(b.text)))
+ }
+})
+
+import {wednesdayState} from '../src/wednesday.ts'
+
+function thirdDay(vi,picks){
+ const {s,lines:tuesday}=secondDay(vi,picks)
+ s.choices.chapter='Wednesday'
+ for(let i=0;i<12;i++){
+  const lines=script(s),b=lines.at(-1)
+  s.at=lines.length-1
+  assert.deepEqual(lines.slice(0,tuesday.length),tuesday)
+  assert.deepEqual(script(JSON.parse(JSON.stringify(s))),lines)
+  if(!b.options){
+   assert.equal(b.who,'End of Wednesday')
+   const start=lines.findIndex(b=>b.exhibit==='full')
+   assert.equal(lines[start].time,vi?'08.11':'14.00')
+   assert(!collection(lines.slice(0,start)).includes('full'))
+   assert(collection(lines).includes('full'))
+   assert.doesNotMatch(JSON.stringify(lines.slice(0,start)), /Project Harbour|NQP\/TA\/036|Interim Accommodation Provision/i)
+   assert.match(lines[start].text,/Project Harbour/)
+   assert(!lines.some(b=>/five-year|Question 17/.test(b.text)))
+   const review=lines.findIndex(b=>b.who==='CIVIC · Review')
+   assert(review>start)
+   assert(!file(s,lines.slice(0,review)).review)
+   return {s,lines,state:wednesdayState(s),report:file(s)}
+  }
+  const code=picks[b.key]??b.options[0][0]
+  assert(b.options.some(([id])=>id===code))
+  s.choices[b.key]=code
+ }
+ throw Error('Wednesday stalled')
+}
+
+test('Wednesday · independent review, source bargain and public correction on both routes',()=>{
+ for(const vi of [true,false]){
+  const key=vi?'V':'D'
+  const actions=vi?['Pinned','Direct','Deferred']:['Private','Public','Amplify','Reject','Wait']
+  for(const visit of ['Desk','Table'])for(const act of actions)
+  for(const access of ['Broken','Refused','Absent'])for(const review of ['Filed','Unfiled']){
+   const {state,lines,report}=thirdDay(vi,{
+    [key+'2.SOURCE']:access==='Absent'?(vi?'Club':'Public'):'Pledge',
+    [vi?'V3.CHECK':'D3.VISIT']:visit,[key+'3.IMAGE']:act,
+    [vi?'V3.FILE':'review3']:review,[key+'3.ACCESS']:access,caption3:'Alarm'
+   })
+   assert.equal(state.response,vi?act:act==='Private'?'Pinned':act==='Public'?'Direct':'Deferred')
+   assert.equal(lines.some(b=>b.key===key+'3.ACCESS'),access!=='Absent')
+   assert.equal(state.early,access==='Broken')
+   assert.equal(state.live,access==='Refused')
+   assert.equal(!!report.attachment,review==='Filed')
+   assert.equal(report.concern,review==='Filed'?1:2)
+   assert(!JSON.stringify(report).includes('dangerous'))
+   assert.equal(state.alarm,!vi)
+   assert.equal(lines.some(b=>b.art==='hall'),visit==='Desk')
+   assert.equal(lines.some(b=>b.who==='Echo · Post removed'),state.response==='Direct')
+  }
+ }
+})
+test('Wednesday · third conversation joke is optional and never alters the record',()=>{
+ const a=thirdDay(false,{invitation:'Invite'}),b=thirdDay(false,{invitation:'Decline'})
+ assert(a.lines.some(b=>b.who==='I Can Fix Her'))
+ assert(!b.lines.some(b=>b.who==='I Can Fix Her'))
+ assert.deepEqual(a.report,b.report)
+ assert.equal(new Set(a.state.topics).size,3)
+ assert(!thirdDay(false,{chat2:'Pass'}).lines.some(b=>b.key==='invitation'))
+})
+
+import {thursdayState,headlines,reply} from '../src/thursday.ts'
+
+function dayFour(vi,picks,points=presets.Reporter){
+ const {s,lines:previous}=thirdDay(vi,picks)
+ s.points=[...points]
+ s.choices.chapter='Thursday'
+ for(let count=0;count<15;count++){
+  const lines=script(s),last=lines.at(-1)
+  s.at=lines.length-1
+  assert.deepEqual(script(JSON.parse(JSON.stringify(s))),lines)
+  if(!last.options){
+   assert.equal(last.who,'End of Thursday')
+   assert.equal(lines[previous.length].day,4)
+   assert.equal(lines.find(b=>b.exhibit==='bulletin').time,'12.10')
+   assert.equal(lines.find(b=>b.exhibit==='press').time,'13.00')
+   assert(!lines.filter(b=>b.day===4&&b.time<'12.10').some(b=>b.text.includes('five-year')))
+   return {s,lines,ids:collection(lines),state:thursdayState(s),record:file(s)}
+  }
+  const choice=picks[last.key]??last.options[0][0]
+  assert(last.options.some(([id])=>id===choice),last.key+' '+choice)
+  s.choices[last.key]=choice
+ }
+ throw Error('Thursday stalled')
+}
+test('Thursday · public bulletin, confidential shop scene and document gates',()=>{
+ assert.equal(new Set(headlines.map(h=>reply[h.quote])).size,3)
+ for(const vi of [true,false])for(const visit of ['Hall','Shop'])
+ for(const early of [false,true])for(const filed of [false,true])for(const help of [false,true]){
+  const k=vi?'V':'D'
+  const {s,lines,ids,state}=dayFour(vi,{
+   [k+'2.SOURCE']:'Pledge',[k+'3.ACCESS']:early?'Broken':'Refused',
+   [vi?'V3.FILE':'review3']:filed?'Filed':'Unfiled',
+   [k+'4.VISIT']:visit,[k+'4.LEAD']:help?(vi?'Late':'Fold'):'Rest'
+  })
+  const hall=visit==='Hall',e2=early||hall||help
+  assert.equal(ids.includes('schedule'),e2)
+  assert.equal(ids.includes('declaration'),filed)
+  assert.equal(ids.includes('sketch'),help&&(early||hall))
+  assert.equal(lines.some(b=>b.who==='Samir'),!hall)
+  assert.equal(state.library,!hall)
+  assert.equal(state.compared,false)
+  assert.equal(lines.filter(b=>b.who==='Samir'&&b.exhibit).length,0)
+  assert(!JSON.stringify(file(s)).includes('Samir'))
+  s.choices.compare='Attached'
+  assert.equal(thursdayState(s).compared,filed&&e2)
+  assert.deepEqual(script(s),lines)
+ }
+})
+test('Thursday · only opposite public commitments count, once per save',()=>{
+ for(const before of ['Local','Duty','Open','Pass'])for(const now of ['Local','Duty','Open','Pass']){
+  const {s,lines,state,record}=dayFour(false,{thread2:before,thread4:now,'D3.IMAGE':'Amplify',append4:'Append'})
+  const changed=['LocalDuty','DutyLocal'].includes(before+now)
+  assert.equal(state.reversal,changed)
+  assert.equal(lines.filter(b=>b.key==='challenge').length,+changed)
+  const old=file(s,lines.filter(b=>b.day!==4))
+  assert.equal(record.concern,old.concern+Number(changed))
+  assert.equal(record.reversal,changed)
+  assert.deepEqual(file(structuredClone(s)),record)
+  assert.deepEqual(thursdayState(structuredClone(s)),state)
+ }
+})
+test('Thursday · skills, later annex, pressure and denial',()=>{
+ const base={thread2:'Duty',thread4:'Local','D3.ACCESS':'Refused','D4.VISIT':'Shop','D4.LEAD':'Fold'}
+ const late=dayFour(false,base)
+ assert(late.state.schedule)
+ assert(!late.lines.find(b=>b.key==='challenge').options.some(x=>x[0]==='Reason'))
+ for(const challenge of ['Reason','Empathy','Nerve','Rhetoric','Cynicism','Absurdity','Clarify']){
+  const points=['Rhetoric','Cynicism','Absurdity'].includes(challenge)?presets['Local wit']:presets.Reporter
+  const {state}=dayFour(false,{...base,'D4.VISIT':'Hall',challenge,context:'Deny'},points)
+  assert.equal(state.callback,challenge==='Rhetoric'?'denial':['Absurdity','Cynicism'].includes(challenge)?'unresolved':'candour')
+ }
+})
+test('Thursday · last Chatter topic reaches the joke once, without changing CIVIC',()=>{
+ const picks={chat2:'Pass',chat4:'Archive'}
+ const a=dayFour(false,{...picks,invitation4:'Invite'})
+ const b=dayFour(false,{...picks,invitation4:'Decline'})
+ assert.equal(a.lines.filter(x=>x.who==='I Can Fix Her').length,1)
+ assert.equal(b.lines.filter(x=>x.who==='I Can Fix Her').length,0)
+ assert.deepEqual(a.record,b.record)
+ assert(!dayFour(false,{}).lines.some(x=>x.key==='invitation4'))
+})
