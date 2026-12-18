@@ -3,13 +3,17 @@ import {computed,ref,nextTick} from 'vue'
 import {projects} from './projects'
 import {headlines,reply,question} from './thursday'
 import {scope,survey,boxes} from './friday'
+import {instruction} from './saturday'
 import Icon from './Icon.vue'
 import Plate from './Plate.vue'
-const props=defineProps({ids:Array,initial:String,violet:Boolean,attached:Boolean,friday:Object,trio:Boolean})
+const props=defineProps({ids:Array,initial:String,violet:Boolean,attached:Boolean,sealed:Boolean,friday:Object,saturday:Object,trio:Boolean})
 const emit=defineEmits(['attach'])
 const quote=ref(-1)
 const f=props.friday
 const notes={
+ summons:['Clerk’s message','Return of originals','Saturday · 10.16',instruction,'Special scrutiny hearing · Sunday 11.00'],
+ placards:['Placards','A face on a placard',props.saturday.gathering?'Outside the Crown · Saturday 14.00':'Gazette clip · Saturday 14.00','“36 BEDS · SIGNED AND SEALED” and “ROOM FOR EVERYONE” use the same photograph. '+props.saturday.correction,props.saturday.clipping||'Friday’s correction stands. Thirty-six was a costing example.'],
+ hearing:['Sunday papers','Special scrutiny hearing','Sunday · 11.00',props.saturday.order+'. Witnesses give evidence separately.','The motion concerns the permanent project. Interim use requires a separate decision.'],
  slips:['E1 · Slips','Thursday Lunch Club','Public desk · Friday 12.30','Twelve weekly bookings upstairs from Thursday 14 October. Names withheld.','Public copies · Evidence of regular use'],
  survey:['Questionnaire',scope,'Friday · 16.00',survey+' '+boxes.join(' / '),'One box only · No question on interim use'],
  copy:['My form',scope,f.held?'Retained · Not submitted':'Returned · Carbon copy',f.held?'No answer submitted.':f.reverse?'Against demolition · Reverse · Other':boxes[f.box]+' · Favourable',f.rider?f.stamp+' · '+f.rider:'No rider'],
@@ -76,7 +80,7 @@ function key(e){
  </div>
  <div v-if="selected==='bulletin'&&ids.includes('press')" class="source"><button @click="select('press')">View headlines</button>{{headlines.find(h=>h.quote===quote)?.paper}}</div>
  <div class="viewbox" :class="{dual:both}" ref="viewport" tabindex="0" aria-label="Document images">
-  <button class="inspect" v-for="id in panels" :key="id" :style="{'--zoom':zoom}" :aria-label="'Inspect '+notes[id][0]" @click="both?select(id):adjust(zoom===1?1:-2)"><Plate :friday="friday" :id="id" :quote="quote"/></button>
+  <button class="inspect" v-for="id in panels" :key="id" :style="{'--zoom':zoom}" :aria-label="'Inspect '+notes[id][0]" @click="both?select(id):adjust(zoom===1?1:-2)"><Plate :saturday="saturday" :friday="friday" :id="id" :quote="quote"/></button>
  </div>
  <div class="controls">
   <button aria-label="Previous file" :disabled="both||ids.length===1" @click="move(-1)"><Icon name="back"/></button>
@@ -85,9 +89,15 @@ function key(e){
   <button :disabled="zoom===3" @click="adjust(.5)" aria-label="Zoom in">+</button>
   <button aria-label="Next file" :disabled="both||ids.length===1" @click="move(1)"><Icon name="arrow"/></button>
  </div>
+ <div class="evidence" v-if="selected==='hearing'">
+  <p v-for="m in saturday.motions"><b>{{m.title}}</b> · {{m.note}}</p>
+  <button class="primary" v-if="saturday.schedule&&saturday.declaration" @click="select('compare')">{{attached?'Review attached pages':'Compare E2 and E3'}}</button>
+  <p v-if="!saturday.signatures&&!attached">An objection alone lets the draft pass.</p>
+ </div>
  <div class="evidence" v-if="selected==='compare'">
  <p>{{violet?'I put a ruler under the name on the schedule. Same initials. Same firm. The declaration’s dated a fortnight before they sent us the pack.':'The service schedule names the adviser. The register names the same firm and records a payment.'}} The consultation pack lists the adviser’s qualifications. The declaration is missing.</p>
  <b v-if="attached" role="status">Cross-reference saved. Both public pages attached.</b>
+ <b v-else-if="sealed">The hearing record is closed.</b>
  <template v-else><button class="primary" @click="emit('attach')">Attach both pages</button><button @click="select('schedule')">Leave separate</button></template>
  </div>
  <div class="descriptions"  :class="{dual:both}" aria-live="polite">
@@ -121,6 +131,8 @@ nav button[aria-pressed=true]{color:var(--paper);background:var(--ink)}
 .viewbox.dual:has(.sheet-schedule) .inspect{width:calc(min(49%,49dvh) * var(--zoom))}
 .viewbox.dual:has(.inspect:nth-child(3)) .inspect{width:calc(min(32%, 52dvh - 36px) * var(--zoom))}
 .descriptions.dual:has(article:nth-child(3)){grid-template-columns:repeat(3,1fr)}
+.viewbox:has(.page6) .inspect{width:calc(min(100%,46dvh - 18px) * var(--zoom))}
+.viewbox:has(.sheet-placards) .inspect{width:calc(min(100%,63dvh) * var(--zoom))}
 .viewbox:has(.page5) .inspect{width:calc(min(100%,47dvh) * var(--zoom))}
 .dual .inspect:first-child{margin-left:auto}
 .dual .inspect:last-child{margin-right:auto}

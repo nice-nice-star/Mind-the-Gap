@@ -1,6 +1,6 @@
-# Mind the Gap · Welcome, Citizen / Last Orders / A Matter of Concern / The Bigger Picture / Public Consultation
+# Mind the Gap · Welcome, Citizen / Last Orders / A Matter of Concern / The Bigger Picture / Public Consultation / Keep Calm / Lessons Have Been Learned
 
-[Play Monday to Friday in a browser](Mind%20the%20Gap.html) · [Design](GAME_DESIGN.md) · [Art Bible](ART_BIBLE.html) · [Shared week](story/TIMELINE.md)
+[Play Monday to Sunday in a browser](Mind%20the%20Gap.html) · [Design](GAME_DESIGN.md) · [Art Bible](ART_BIBLE.html) · [Shared week](story/TIMELINE.md)
 
 The single HTML file includes the English story, original concept plates, interface and synthesised audio. It runs offline. Open that file directly in a current desktop browser. The smaller index.html is the development entry point and requires Vite.
 
@@ -17,7 +17,7 @@ The single HTML file includes the English story, original concept plates, interf
 
 ## Scope
 
-Five days, two accounts. Choose **Tuesday · Last Orders** on the Monday closing screen. Existing Monday saves can continue from the same dialogue or closing screen. Choose **Wednesday · A Matter of Concern** at the end of Tuesday. Older Tuesday saves use the same scene positions.
+Seven days, two accounts. Choose **Tuesday · Last Orders** on the Monday closing screen. Existing Monday saves can continue from the same dialogue or closing screen. Choose **Wednesday · A Matter of Concern** at the end of Tuesday. Older Tuesday saves use the same scene positions.
 
 - Visit the Crown for a redacted room diary (E1), or walk the high street for the diversion notice. Inspect the partial floor plan in Files once it reaches your character. Files calls it **Unidentified floor plan** throughout Tuesday.
 - Violet can protect her source or credit the club. The Student makes a separate agreement with a volunteer or driver. Review it in History. The public thread is independent of the daily Echo post. Silence creates no new CIVIC entry.
@@ -45,7 +45,7 @@ Choose **Friday · Public Consultation** at Thursday’s close. An existing Thur
 - At the delivery desk, an existing reference is verified. Otherwise Violet files with Yusuf’s permission. The Student can file or return the request.
 - At 16.00, inspect **Questionnaire** for the original and **My form** for your copy after the decision. The Student can add a rider. A returned rider is stamped outside scope. A retained rider stays private. Neither counts towards an accommodation vote. The reverse entry adds one CIVIC concern. Private diary captions stay out of the assessment.
 - A live promise brings a second offer. Revealing the source buys the first speaking slot and ends the promise. The Student can answer **Echo → Democratic Participation** from the survey onwards.
-- At 21.00, open **Gazette** for the figures behind the headline. Both routes currently end on Friday.
+- At 21.00, open **Gazette** for the figures behind the headline.
 
 The prototype assumes 47 other returned forms, all classified as favourable. Only Greyford Connect appears on the ballot.
 
@@ -57,12 +57,44 @@ The prototype assumes 47 other returned forms, all classified as favourable. Onl
 
 [Three drawings](preview/friday-plans.jpg) · [Survey](preview/friday.jpg) · [Student copy on mobile](preview/friday-mobile.jpg) · [Evening edition](preview/friday-gazette.jpg)
 
-Later chapters, the complete political simulation, achievements, native desktop packaging and production character layers are outside this slice. The computer room shares the college illustration. The plan sheets and handbill are reference material. They do not count as the room diary or procurement evidence. Upbringing affects Monday evening. Cultural ties affect Tuesday’s conversation about the sale. Finance changes the Student’s question about the staffing worksheet on Friday.
+### Saturday · Keep Calm
+
+Choose **Saturday · Keep Calm** from the Friday closing screen. A Friday save keeps the same scene positions.
+
+- At 10.16, Violet gets a call about the swallow handbill. The Student receives a note from the clerk. Only Violet hears her father’s explanation.
+- At 14.00, go to the gathering for signatures or the public register for the declaration. Both routes see the same exchange, in person or through the Gazette clip. Reopen **Files → Placards** to check the clipping. The Student can answer **Echo → Freedom of Speech** from the visit choice.
+- At 17.15, give Oliver one outstanding task or rehearse. The petition, Thursday room and cleared recordings are tracked separately. Rehearsing leaves the errands undone.
+- At the press deadline, a third refusal earns **A Matter of Principle** in this save. Giving the editor a name buys space in print. Only Friday’s offer changes speaking order. A broken promise leaves the Student with rounded public figures.
+- At 22.40, open **Sunday papers** for the speaking order and available motions. The centre proposal is always available. Keeping the Crown needs booking evidence and signatures. Scrutiny requires the schedule and declaration attached together. Use **Compare E2 and E3 → Attach both pages**, then return to **Sunday papers** to review the updated list. No time passes during comparison.
+
+[Opposing placards](preview/saturday-placards.jpg) · [Gazette clip on mobile](preview/saturday-mobile.jpg) · [Hearing papers](preview/saturday-hearing.jpg)
+
+### Sunday · Lessons Have Been Learned
+
+Select **Sunday · Lessons Have Been Learned** at Saturday’s close. A manual save there lets you revisit the hearing with the same papers.
+
+- At 09.35 the shelter has gone. At 11.00 choose a witness or speak alone. Friday’s first slot changes the speaking order. A witness gives evidence outside the minute. The Student can invite Violet to hear what she says after the microphone cuts out.
+- The clock follows the script. Reading, opening Files and considering a choice never cost seconds. The hearing concerns the permanent project. Returned riders are read aloud. An opening statement about interim use does not select the motion.
+- At **One recommendation**, inspect the requirements and attach the service schedule and register if available. Cancel the confirmation to keep editing. Confirming closes the evidence record. Where offered, abstention or an unsupported objection leaves the draft in force. The final quotation is a separate decision.
+- The Student’s last Echo question is available from witness selection. A seven-day run of support or opposition earns a closing line. A question or skip breaks the run. Replies from different saves never combine.
+- Three months later, the Gazette reports the outcome. The club, archive, delivery arrangements and one private message reflect earlier choices. CIVIC compares the first and last statements with the official record. Continue through the last shot to reach **End of Sunday**.
+
+[Greyford Quay](preview/sunday-stop.jpg) · [Hearing](preview/sunday-hearing.jpg) · [Second row on mobile](preview/sunday-student.jpg)
+
+### After the hearing
+
+**The Minutes** and the title illustration follow the latest completed outcome. Finish both accounts in the same browser profile and origin to unlock **CIVIC · Internal**. The review is fictional and does not change your saves. The game never requests your home address.
+
+The local IndexedDB entry `completion7` records the latest outcome for each completed account and the last finish overall. It survives starting a new game and deleting individual slots. Clearing this browser’s site data also removes the unlocks.
+
+A cross-save achievement gallery, native desktop packaging and production character layers are outside this version. The computer room shares the college illustration. The plan sheets and handbill are reference material. They do not count as the room diary or procurement evidence. Upbringing affects Monday evening. Cultural ties affect Tuesday’s conversation about the sale. Finance changes the Student’s question about the staffing worksheet on Friday.
 
 ## Development
 
-Use Node 22.13 or newer and npm. Run `npm ci` then `npm run dev` for the local server. Run `npm test` for the branch matrix and `npm run build` to recreate dist and the portable HTML file. The build embeds the three concept plates and four document illustrations from art, plus the three project marks, and the documents from src/Papers.vue, src/ThursdayPaper.vue and src/FridayPaper.vue. No CDN is needed at runtime.
+Use Node 22.13 or newer and npm. Run `npm ci` then `npm run dev` for the local server. Run `npm test` for the branch matrix and `npm run build` to recreate dist and the portable HTML file. The build embeds the concept plates, the eight-panel Sunday illustration and four document illustrations from art, plus the three project marks, and the documents from src/Papers.vue, src/ThursdayPaper.vue, src/FridayPaper.vue and src/SaturdayPaper.vue. No CDN is needed at runtime.
 
-Vue 3 renders the current beat from src/story.ts and the daily scripts src/tuesday.ts, src/wednesday.ts, src/thursday.ts and src/friday.ts. A save holds the route, player profile, decision map, Echo response and cursor. Rebuilding the history from those inputs prevents double application of effects. Keep stable identifiers and increment the save version or provide a migration when reordering scenes. The current slice uses this TypeScript script in place of Ink.
+Vue 3 renders the current beat from src/story.ts and the daily scripts src/tuesday.ts, src/wednesday.ts, src/thursday.ts, src/friday.ts, src/saturday.ts, src/sunday.ts and src/ending.ts. A save holds the route, player profile, decision map, Echo response and cursor. Rebuilding the history from those inputs prevents double application of effects. Keep stable identifiers and increment the save version or provide a migration when reordering scenes. The current slice uses this TypeScript script in place of Ink.
 
 For an optional browser smoke test, make Playwright available to Node and point CHROME_BIN at a local Chrome executable if it is not installed at /usr/bin/google-chrome. Run `node tests/browser.cjs` after building. The test uses an isolated context and writes screenshots to /tmp. Set ROUTE=student or ROUTE=violet for shorter runs.
+
+Run `node --experimental-strip-types tests/sunday.cjs` with the same Playwright setup to exercise Sunday separately. The test creates Saturday autosaves in a temporary browser profile, visits each ending, reloads the final report and checks the two-account unlock.

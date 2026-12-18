@@ -35,3 +35,7 @@ Extract only the antique illustrated music handbill visible in the TOP half of t
 ### reverse.png · reference swallow.png
 
 Show the BACK side of this same weathered gig handbill as an edge-to-edge flat scan on tan paper. Portrait 2:3. Flip the sheet over so only a VERY faint, almost invisible reversed silhouette of the bird bleeds through from the front. Preserve soft creases. Top left folded. On the upper third in legible pencil handwriting, exactly: “Thu 14 Oct · upstairs · paid.” next line “Then weekly.” In the lower third in a different, more upright person's dark handwritten script: “Leave one chair by the door.” No other text, no numbers except the 14, no hands or shadows. Keep both notes separate with plenty of breathing room.
+
+## Sunday
+
+Built-in ImageGen using the views and town plates as visual references. A square sheet of eight equal landscape frames in two columns and four rows. British social realism, broken nib ink, muted gouache, newsprint grain. Row one shows the missing shelter opposite the Crown and the hearing from the microphone. Row two places Violet at the lectern from the second row, then cuts to the red lamp and stopwatch. Row three pairs demolition with a refurbished chain pub. Row four pairs a deferred planning notice with afternoon light and a swallow over the cranes. The game selects each frame in CSS. The Gazette, CIVIC strip and student card are rendered in the interface.

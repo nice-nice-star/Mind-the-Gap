@@ -373,3 +373,168 @@ test('Friday · financial background, receipt and document release times',()=>{
   assert(collection(lines.slice(0,at+1)).includes(id))
  }
 })
+
+import {saturdayState} from '../src/saturday.ts'
+function daySix(vi,picks){
+ const {s,lines:before}=dayFive(vi,picks)
+ const civic=file(s)
+ s.choices.chapter='Saturday'
+ for(let i=0;i<10;i++){
+  const lines=script(s),last=lines.at(-1)
+  s.at=lines.length-1
+  assert.deepEqual(lines.slice(0,before.length),before)
+  assert.deepEqual(script(structuredClone(s)),lines)
+  if(!last.options){
+   assert.equal(last.who,'End of Saturday')
+   assert.deepEqual(file(s),civic)
+   assert.equal(lines.filter(b=>b.text.includes('same stapler')).length,1)
+   assert.equal(lines.some(b=>b.text.includes('Graham asked')),vi)
+   assert.equal(lines.find(b=>b.exhibit==='hearing').time,'22.40')
+   return {s,lines,state:saturdayState(s),ids:collection(lines)}
+  }
+  const choice=picks[last.key]??last.options[0][0]
+  assert(last.options.some(([id])=>id===choice),last.key+' '+choice)
+  s.choices[last.key]=choice
+ }
+ throw Error('Saturday stalled')
+}
+test('Saturday · late recovery requires a deliberate comparison, one favour only',()=>{
+ for(const vi of [true,false])for(const job of ['Room','Archive','Signatures','Rehearsed']){
+  const k=vi?'V':'D'
+  const {s,lines,state,ids}=daySix(vi,{
+   [k+'2.VISIT']:'Street',[k+'3.ACCESS']:'Refused',[vi?'V3.FILE':'review3']:'Unfiled',
+   [k+'4.VISIT']:'Shop',[k+'4.LEAD']:'Rest',[k+'5.VISIT']:'College',[k+'5.MINUTES']:'E2',
+   [k+'6.VISIT']:'Register',[k+'6.PLEDGE']:job})
+  assert.equal(ids.includes('summons'),!vi)
+  assert(!collection(lines.slice(0,lines.findIndex(b=>b.day===6))).includes('declaration'))
+  assert(ids.includes('schedule')&&ids.includes('declaration'))
+  assert.equal(state.archive,job==='Archive')
+  assert.equal(state.room,job==='Room')
+  assert.equal(state.rehearsed,job==='Rehearsed')
+  assert.deepEqual(state.motions.map(m=>m.ready),[true,job==='Signatures',false])
+  s.choices.compare='Attached'
+  assert(saturdayState(s).motions[2].ready)
+  assert.deepEqual(script(s),lines)
+ }
+})
+test('Saturday · three refusals, separate rewards for each breach and public alternatives',()=>{
+ for(const vi of [true,false])for(const breach of [0,3,5,6,'public']){
+  const k=vi?'V':'D'
+  const {lines,state}=daySix(vi,{
+   [k+'2.SOURCE']:breach==='public'?(vi?'Club':'Public'):'Pledge',
+   [k+'3.ACCESS']:breach===3?'Broken':'Refused',[k+'5.SLOT']:breach===5?'Broken':'Refused',
+   [k+'6.PRESS']:breach===6?'Broken':'Kept'})
+  assert.equal(state.kept,breach===0)
+  assert.equal(state.broken,[3,5,6].includes(breach))
+  assert.equal(state.first,breach===5)
+  assert.equal(state.fullQuote,breach===6)
+  assert.equal(lines.filter(b=>b.who==='A Matter of Principle').length,Number(!breach))
+  assert.equal(lines.some(b=>b.key===k+'6.PRESS'),breach===0||breach===6)
+  if(!vi)assert.equal(state.testimony,breach===0?'Anonymous totals':'Public rounded figures only')
+ }
+})
+test('Saturday · shared exchange, clippings and missing tasks on both itineraries',()=>{
+ for(const visit of ['Gathering','Register'])for(const action of ['Public','Amplify','Private','Wait']){
+  const {s,lines,state}=daySix(false,{'D3.IMAGE':action,'D5.VISIT':'College','D5.MINUTES':'Room','D6.VISIT':visit,minute6:'Violet',echo6:'1'})
+  assert.equal(state.clipping.includes('margin'),action==='Public')
+  assert.equal(state.clipping.includes('AT'),action==='Amplify')
+  assert.equal(state.correction.includes('minutes'),['Wait','Amplify'].includes(action))
+  assert.equal(lines.some(b=>b.who==='Yusuf · Gazette clip'),visit==='Register')
+  const jobs=lines.find(b=>b.key==='D6.PLEDGE').options.map(o=>o[0])
+  assert.deepEqual(jobs,visit==='Register'?['Signatures','Rehearsed']:['Rehearsed'])
+  assert(lines.some(b=>b.text.includes('staples out')))
+  assert.equal(state.post,1)
+  assert.equal(s.choices.echo6,'1')
+ }
+})
+
+import {sundayState} from '../src/sunday.ts'
+function daySeven(vi,picks={},attach=true){
+ const {s,lines:before}=daySix(vi,picks)
+ s.choices.chapter='Sunday'
+ for(let i=0;i<10;i++){
+  const lines=script(s),b=lines.at(-1)
+  s.at=lines.length-1
+  assert.deepEqual(lines.slice(0,before.length),before)
+  assert.deepEqual(script(structuredClone(s)),lines)
+  if(!b.options){
+   assert.equal(b.who,'End of Sunday')
+   assert.equal(lines.filter(b=>b.panel==='report').length,1)
+   assert.equal(lines.filter(b=>b.who.endsWith('· Private message')&&b.day===7).length,1)
+   return {s,lines:lines.slice(before.length),state:sundayState(s)}
+  }
+  if(attach&&b.key.endsWith('.MOTION')&&!s.choices.compare){
+   s.choices.compare='Attached'
+   assert.equal(script(s)[s.at].key,b.key)
+   continue
+  }
+  const value=picks[b.key]??b.options[0][0]
+  assert(b.options.some(([id])=>id===value),b.key+' '+value)
+  s.choices[b.key]=value
+ }
+ throw Error('Sunday stalled')
+}
+test('Sunday · all six epilogues, last words and both speaking orders',()=>{
+ for(const vi of [true,false])for(const motion of ['A','B','C'])for(const first of [true,false]){
+  const k=vi?'V':'D'
+  const {lines,state}=daySeven(vi,{[k+'2.SOURCE']:'Pledge',[k+'3.ACCESS']:'Refused',[k+'4.VISIT']:'Hall',[k+'5.SLOT']:first?'Broken':'Refused',[k+'6.VISIT']:'Register',[k+'7.MOTION']:motion,[k+'7.QUOTE']:(vi?['Own','Bird','Chair']:['Voice','Date','Question'])['ABC'.indexOf(motion)]})
+  assert.equal(state.outcome,motion)
+  assert.equal(lines.find(b=>b.panel==='paper').art,'after'+motion)
+  assert.equal(lines.find(b=>b.key===k+'7.QUOTE').decision,state.line)
+  assert.equal(lines.at(-2).panel,vi?'bird':'card')
+  if(!vi){
+   assert.equal(lines.findIndex(b=>b.art==='row7')>lines.findIndex(b=>b.key==='D7.QUOTE'),first)
+   assert.equal(lines.filter(b=>b.text.includes('When you say the room')).length,1)
+  }
+ }
+})
+test('Sunday · an objection or abstention leaves the draft in force, without evidence no alternative is offered',()=>{
+ for(const vi of [true,false]){
+  const k=vi?'V':'D'
+  const {lines,state}=daySeven(vi,{[k+'5.VISIT']:'College',[k+'5.MINUTES']:'Room',[k+'6.VISIT']:'Register',[k+'6.PLEDGE']:'Rehearsed',[k+'7.MOTION']:'Object'},false)
+  assert.deepEqual(lines.find(b=>b.key===k+'7.MOTION').options.map(o=>o[0]),vi?['A','Object']:['A','Object','Abstain'])
+  assert.equal(state.outcome,'A')
+ }
+ assert.equal(daySeven(false,{'D7.MOTION':'Abstain'}).state.outcome,'A')
+})
+test('Sunday · private drafts stay private, seating controls audibility, trust controls the witness',()=>{
+ for(const held of [true,false])for(const close of [true,false]){
+  const {lines}=daySeven(false,{'D5.FORM':held?'Held':'Reverse',rider5:'0','D7.WITNESS':close?'Violet':'Alone'})
+  assert.equal(lines.some(b=>b.text===riders[0]),!held)
+  assert.equal(lines.some(b=>b.text.includes('Can I have my original back')),close)
+ }
+ for(const broken of [true,false]){
+  const {lines}=daySeven(true,{'V2.SOURCE':'Pledge','V3.ACCESS':broken?'Broken':'Refused','V5.SLOT':'Refused','V6.PRESS':'Kept'})
+  assert.equal(lines.find(b=>b.key==='V7.WITNESS').options.some(o=>o[0]==='Treasurer'),!broken)
+ }
+})
+test('Sunday · streaks use exactly one timeline and stop on question or skip',()=>{
+ const {s}=daySeven(false)
+ for(const i of [0,1,2,3]){
+  s.post=i
+  for(let n=2;n<=7;n++)s.choices['echo'+n]=String(i)
+  const streak=sundayState(s).streak
+  assert.equal(!!streak,i<2)
+  if(streak)assert.equal(script(s).filter(b=>b.who===streak).length,1)
+  s.choices.echo5='3'
+  assert.equal(sundayState(s).streak,'')
+ }
+})
+test('Sunday · broken confidence overrides other mail, red dots stay private and the last errand wins',()=>{
+ for(const job of ['Archive','Room','Rehearsed']){
+  const {lines}=daySeven(false,{'D2.VISIT':'Street','D2.SOURCE':'Public','D6.PLEDGE':job})
+  const name=lines.find(b=>b.who.endsWith('· Private message')).who
+  assert.equal(name.split(' ·')[0],job==='Archive'?'Violet':job==='Room'?'Oliver':'Yusuf')
+ }
+ const {lines,state}=daySeven(false,{'D2.SOURCE':'Pledge','D3.ACCESS':'Refused','D5.SLOT':'Refused','D6.PRESS':'Broken'})
+ assert.equal(lines.find(b=>b.who==='Source · Private message').text,'Please use the office number from now on.')
+ assert(lines.find(b=>b.who==='Gazette · Photograph').text.includes(state.line))
+})
+test('Sunday · Friday totals do not select a motion and the microphone cannot restore a missing annex',()=>{
+ for(const form of ['Printed','Reverse','Held']){
+  const {lines,state}=daySeven(true,{'V2.SOURCE':'Club','V4.VISIT':'Shop','V4.LEAD':'Rest','V5.VISIT':'Signatures','V5.FORM':form,'V6.VISIT':'Register','V7.WITNESS':'Oliver','V7.MOTION':'B'})
+  assert.equal(state.outcome,'B')
+  assert(!lines.find(b=>b.key==='V7.MOTION').options.some(o=>o[0]==='C'))
+  assert(lines.some(b=>b.text.includes('£9.50')))
+ }
+})

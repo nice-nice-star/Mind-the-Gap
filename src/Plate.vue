@@ -1,5 +1,6 @@
 <script setup>
 import {projects} from './projects'
+import SaturdayPaper from './SaturdayPaper.vue'
 import FridayPaper from './FridayPaper.vue'
 import ThursdayPaper from './ThursdayPaper.vue'
 import Papers from './Papers.vue'
@@ -7,11 +8,12 @@ import a from '../art/the-library.png?inline'
 import b from '../art/greyford-connect.png?inline'
 import front from '../art/swallow.png?inline'
 import back from '../art/reverse.png?inline'
-defineProps({id:String,quote:Number,friday:Object})
+defineProps({id:String,quote:Number,friday:Object,saturday:Object})
 </script>
 <template>
 <div class="sheet" :class="'sheet-'+id">
- <FridayPaper v-if="['survey','copy','gazette','slips'].includes(id)" :id="id" :state="friday"/>
+ <SaturdayPaper v-if="['summons','placards','hearing'].includes(id)" :id="id" :state="saturday"/>
+ <FridayPaper v-else-if="['survey','copy','gazette','slips'].includes(id)" :id="id" :state="friday"/>
  <ThursdayPaper v-else-if="['bulletin','schedule','declaration','press','sketch'].includes(id)" :id="id" :quote="quote"/>
  <Papers v-else-if="['full','crop','diary','notice'].includes(id)" :id="id"/>
  <template v-else-if="id==='a'||id==='b'">
@@ -34,7 +36,7 @@ defineProps({id:String,quote:Number,friday:Object})
 <style scoped>
 .sheet{position:relative;container-type:inline-size;background:#e1c69b;color:#283629;box-shadow:0 5px 16px #06101d55;text-align:left;font-family:Georgia,serif;aspect-ratio:2/3;flex:none}
 .sheet img{width:100%;display:block}
-.sheet:has(.page5),.sheet:has(.page4),.sheet-full,.sheet-crop,.sheet-notice,.sheet-diary,.sheet-a,.sheet-b{aspect-ratio:auto}
+.sheet:has(.page6),.sheet:has(.page5),.sheet:has(.page4),.sheet-full,.sheet-crop,.sheet-notice,.sheet-diary,.sheet-a,.sheet-b{aspect-ratio:auto}
 .sheet-b{background:#e7f5f9;color:#123f67}
 .letterhead,.strap{display:flex;align-items:center;justify-content:space-between;padding:1.4cqw 3cqw}
 .letterhead strong{font:700 4.3cqw/1 Georgia}

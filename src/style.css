@@ -76,7 +76,8 @@ small,.hint{font:14px/1.42 Arial,sans-serif;display:block;color:#515955;margin:4
 .stage{position:relative;isolation:isolate;flex:1;overflow:hidden;min-height:18%;animation:appear .4s ease}
 .stage:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#15263644,transparent 50%),linear-gradient(0deg,#0c192962,transparent 22%);pointer-events:none}
 .stamp{position:absolute;top:25px;left:4.7vw;background:var(--ink);padding:11px 18px;gap:14px;font-size:11px;z-index:2}
-.portrait{background-image:url('../art/cast.png');background-position:calc(var(--person)*33.33333%) top;background-size:400% 100%;background-color:var(--paper);aspect-ratio:1/2;position:absolute;right:10%;height:111%;top:4%;box-shadow:-10px 10px 26px #10233454;border:5px solid var(--paper);transform:rotate(2deg);animation:appear .23s}
+.portrait,.campaignFace{background-image:url('../art/cast.png')}
+.portrait{background-position:calc(var(--person)*33.33333%) top;background-size:400% 100%;background-color:var(--paper);aspect-ratio:1/2;position:absolute;right:10%;height:111%;top:4%;box-shadow:-10px 10px 26px #10233454;border:5px solid var(--paper);transform:rotate(2deg);animation:appear .23s}
 .reading{border-top:5px solid #bea16f;color:var(--ink);min-height:29%;max-height:65%;overflow:auto}
 .text{width:min(1070px,87%);margin:auto;padding:clamp(20px,3.7vh,42px) 0 22px;animation:appear .22s}
 .text>p,.inside>p:not(.hint){font:calc(var(--reading)*clamp(21px,2.15vw,33px))/1.36 Georgia,serif;margin:16px 0;overflow-wrap:anywhere}
@@ -165,3 +166,39 @@ dialog.files{width:min(1210px,96vw);max-height:96dvh}
 .exhibit.triple .sheet{width:min(30cqw,80cqh)}
 .exhibit .sheet:has(.page5){width:min(86cqw,80cqh)}
 .exhibit .sheet-copy:has(.page5){width:min(86cqw,72cqh)}
+.exhibit .sheet:has(.page6){width:min(89cqw,84cqh)}
+.exhibit .sheet-placards:has(.page6){width:min(92cqw,109cqh)}
+
+/* Sunday plate. Scale one 2:1 frame to cover, keeping the gutters outside the crop. */
+.art:is(.stop7,.chamber7,.row7,.cut7,.afterA,.afterB,.afterC,.window7){container-type:size;--x:-25%;--y:-12.5%}
+.art:is(.stop7,.chamber7,.row7,.cut7,.afterA,.afterB,.afterC,.window7):before{width:max(204cqw,412cqh);height:auto;aspect-ratio:1;top:50%;left:50%;transform:translate(var(--x),var(--y));background:url('../art/sunday.png') center/cover}
+.art:is(.chamber7,.cut7,.afterB,.window7){--x:-75%}
+.art:is(.row7,.cut7){--y:-37.5%}
+.art:is(.afterA,.afterB){--y:-62.5%}
+.art:is(.afterC,.window7){--y:-87.5%}
+.stage{container-type:size}
+.motion7{display:flex;gap:6px;flex-wrap:wrap;font:13px Arial;margin-bottom:8px}
+.motion7 span{background:#24554e;color:white;padding:6px 9px}
+.motion7 .missing{background:#ded3bf;color:#733c35}
+.silent .reading{background:#101820;color:var(--paper);border:none;min-height:21%;text-align:center}
+.silent .next{color:var(--paper);opacity:.8}
+.silent .text>p{font-style:italic}
+.black,.black .reading,.black .art{background:#080d12}
+.black .art:before{display:none}
+.black .reading{min-height:67%;max-height:100%;animation:appear 1s}
+.black .end{justify-content:center}
+.black button.primary{background:var(--paper);color:var(--ink)}
+.minutes7{border-block:3px double var(--ink);padding:18px 0}
+.minutes7 h3{margin:16px 0}
+.minutes7 b,.minutes7 h4{font:bold 13px Arial;text-transform:uppercase;letter-spacing:.12em}
+.minutes7 p{font:calc(20px * var(--reading))/1.35 Georgia;margin:14px 0}
+.minutes7 strong{display:block;padding:15px;border:2px solid;margin:20px 0 0;color:var(--wine)}
+.title:has(.afterA,.afterB,.afterC) .splash{padding-block:2vh}
+.title:has(.afterA,.afterB,.afterC) h1{font-size:clamp(70px,min(10vw,14vh),156px);margin-block:2vh}
+@container (max-aspect-ratio: 13/10){
+ .art.row7{--x:-33%}
+ .art.stop7{--x:-32%}
+ .art.window7{--x:-80%}
+}
+.title .art.afterC:after{content:'DEFERRED  /  UNTIL FURTHER NOTICE';position:absolute;right:5%;bottom:22%;padding:10px 15px;background:#eee8d7;box-shadow:1px 2px 6px #0005;border:3px double;color:#833b30;font:bold clamp(10px,1vw,16px) monospace;transform:rotate(-4deg)}
+@media(max-width:760px){.title .art.afterC:after{bottom:auto;top:14%}}

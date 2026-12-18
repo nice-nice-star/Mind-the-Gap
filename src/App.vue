@@ -1,10 +1,13 @@
 <script setup>
 import {ref,computed,onMounted,watch,nextTick} from 'vue'
+import Finale from './Finale.vue'
+import {sundayState,endings,comments,prompt7} from './sunday'
 import Plate from './Plate.vue'
 import Files from './Files.vue'
 import Icon from './Icon.vue'
 import {newRun,script,collection,file,echo,consequences,fields,skills,presets} from './story'
 import {read,write,valid} from './store'
+import {saturdayState,freedom,microphone} from './saturday'
 import {fridayState,participation} from './friday'
 import {accountability,thursdayState} from './thursday'
 import {moderation,wednesdayState} from './wednesday'
@@ -18,10 +21,26 @@ const history=computed(()=>lines.value.slice(0,run.value.at+1))
 const collected=computed(()=>collection(history.value))
 const exhibit=computed(()=>beat.value.exhibit)
 const display=computed(()=>exhibit.value==='trio'?['a','b','full']:exhibit.value==='pair'?['a','b']:[exhibit.value])
-const days=['Monday','Tuesday','Wednesday','Thursday','Friday']
-const titles=['','Last Orders','A Matter of Concern','The Bigger Picture','Public Consultation']
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
+const titles=['','Last Orders','A Matter of Concern','The Bigger Picture','Public Consultation','Keep Calm','Lessons Have Been Learned']
 const day=computed(()=>beat.value.day||1)
 const done=computed(()=>beat.value.who==='End of '+days[day.value-1])
+const sun=computed(()=>day.value===7)
+const last=computed(()=>sundayState(run.value))
+const archive=ref({})
+const reviewChoice=ref('')
+const silent=computed(()=>sun.value&&(beat.value.seconds===0||['bird','card','black'].includes(beat.value.panel)))
+const voting=computed(()=>beat.value.key?.endsWith('7.MOTION'))
+function complete(){
+ const route=run.value.violet?'violet':'student'
+ archive.value={...archive.value,[route]:last.value.outcome,latest:last.value.outcome}
+ write('completion7',archive.value).catch(failure)
+}
+function review(name){
+ reviewChoice.value=name
+}
+const sat=computed(()=>day.value===6)
+const sixth=computed(()=>saturdayState(run.value))
 const fri=computed(()=>day.value===5)
 const fifth=computed(()=>fridayState(run.value))
 const thu=computed(()=>beat.value.day===4)
@@ -30,7 +49,7 @@ const readyCompare=computed(()=>collected.value.includes('schedule')&&collected.
 const firstPair=computed(()=>readyCompare.value&&!collection(history.value.slice(0,-1)).includes(beat.value.exhibit)&&['schedule','declaration'].includes(beat.value.exhibit))
 const startFile=ref('')
 function attach(){
- if(!readyCompare.value||fifth.value.compared)return
+ if(!readyCompare.value||sixth.value.compared||last.value.motion)return
  run.value.choices.compare='Attached'
  save();ping('civic')
 }
@@ -41,7 +60,7 @@ function addContext(){
 }
 const wed=computed(()=>beat.value.day===3)
 const third=computed(()=>wednesdayState(run.value))
-const weekday=b=>['Mon','Tue','Wed','Thu','Fri'][(b.day||1)-1]
+const weekday=b=>['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][(b.day||1)-1]
 const tue=computed(()=>beat.value.day===2)
 const notes=computed(()=>tuesdayState(run.value))
 const feed=computed(()=>{
@@ -49,8 +68,8 @@ const feed=computed(()=>{
  const removed=posts.some(b=>b.who==='Echo · Post removed')
  return posts.filter(b=>!removed||(b.day||1)>=3||b.who==='Echo · Unverified repost').reverse()
 })
-const daily=computed(()=>fri.value?participation:thu.value?accountability:wed.value?moderation:tue.value?heritage:echo)
-const response=computed(()=>fri.value?fifth.value.post:thu.value?fourth.value.post:wed.value?third.value.post:tue.value?notes.value.post:run.value.post)
+const daily=computed(()=>sun.value?comments:sat.value?freedom:fri.value?participation:thu.value?accountability:wed.value?moderation:tue.value?heritage:echo)
+const response=computed(()=>sun.value?last.value.post:sat.value?sixth.value.post:fri.value?fifth.value.post:thu.value?fourth.value.post:wed.value?third.value.post:tue.value?notes.value.post:run.value.post)
 function nextDay(){
  run.value.choices.chapter=days[day.value]
  run.value.at++
@@ -61,7 +80,7 @@ function nextDay(){
 const playing=computed(()=>screen.value==='play')
 const remaining=computed(()=>10-draft.value.points.reduce((a,b)=>a+b,0))
 const recent=computed(()=>slots.value[0]||slots.value.slice(1).filter(Boolean).sort((a,b)=>b.stamp-a.stamp)[0])
-const echoOpen=computed(()=>run.value.violet?feed.value.length>0:history.value.some(b=>b.key===(fri.value?'D5.FORM':thu.value?'thread4':wed.value?'D3.IMAGE':tue.value?'D2.VISIT':'D1.REP')))
+const echoOpen=computed(()=>run.value.violet?feed.value.length>0:history.value.some(b=>b.key===(sun.value?'D7.WITNESS':sat.value?'D6.VISIT':fri.value?'D5.FORM':thu.value?'thread4':wed.value?'D3.IMAGE':tue.value?'D2.VISIT':'D1.REP')))
 const profile=computed(()=>run.value.violet?'I  /  Violet Mercer':'II  /  '+run.value.name)
 const flags=computed(()=>consequences(run.value))
 const correction=computed(()=>beat.value.key==='D1.NOTE')
@@ -82,6 +101,7 @@ async function save(i=0,clear=false){
 onMounted(async()=>{
  try{
  await Promise.all(slots.value.map(async(_,i)=>{let s=await read('slot'+i);if(valid(s))slots.value[i]=s}))
+ archive.value=await read('completion7')||{}
  Object.assign(prefs.value,await read('preferences')||{})
  }catch{failure()}
  ready.value=true
@@ -107,22 +127,31 @@ function load(s){
  if(playing.value||slots.value[0]&&s!==slots.value[0]){open('Load game');confirm('Load this record and replace your current autosave?',fn)}
  else fn()
 }
-function answer(code){
+function answer(code,confirmed=false){
  const b=beat.value
  if(!playing.value||done.value||modal.value)return
  if(b.options){
  const opt=b.options.find(x=>x[0]===code)
  if(!opt||opt[2])return
+ if(voting.value&&!confirmed){
+  open('Motion')
+  const result=['Object','Abstain'].includes(code)?'The draft will pass. Greyford Connect will be approved.':endings[code].decision
+  confirm(result+' Submit this recommendation?',()=>{close();answer(code,true)})
+  return
+ }
  if(b.key==='evening')run.value.post=Number(code)
  else run.value.choices[b.key]=code
  }
- if(!['evening','echo2','echo3','echo4','echo5'].includes(b.key))run.value.at++
+ if(!['evening','echo2','echo3','echo4','echo5','echo6','echo7'].includes(b.key))run.value.at++
+ if(sun.value&&done.value)complete()
  ping(beat.value.record?'civic':'step')
  save()
  nextTick(()=>{const box=document.querySelector('.reading');if(box){box.scrollTop=0;box.focus({preventScroll:true})}})
 }
 function post(i){
- if(fri.value)run.value.choices.echo5=String(i)
+ if(sun.value)run.value.choices.echo7=String(i)
+ else if(sat.value)run.value.choices.echo6=String(i)
+ else if(fri.value)run.value.choices.echo5=String(i)
  else if(thu.value)run.value.choices.echo4=String(i)
  else if(wed.value)run.value.choices.echo3=String(i)
  else if(tue.value)run.value.choices.echo2=String(i)
@@ -146,7 +175,7 @@ onMounted(()=>window.addEventListener('keydown',key))
 <template>
 <main :class="{still:!prefs.motion}" :style="{'--reading':prefs.size/100}">
 <section v-if="screen==='title'" class="title page">
- <div class="art bird"></div><div class="wash"></div>
+ <div class="art" :class="archive.latest?'after'+archive.latest:'bird'"></div><div class="wash"></div>
  <header><div class="brand"><Icon name="swallow"/> Greyford <i></i> England</div>
  <button class="round" @click="toggleSound" :aria-label="prefs.volume?'Mute sound':'Enable sound'"><Icon :name="prefs.volume?'volume':'mute'"/></button></header>
  <div class="splash">
@@ -156,10 +185,12 @@ onMounted(()=>window.addEventListener('keydown',key))
    <button v-if="recent" @click="load(recent)">Continue <Icon name="arrow"/></button>
    <button :disabled="!ready" @click="go('routes')">New game <Icon name="arrow"/></button>
    <button @click="open('Load game')">Load game <Icon name="load"/></button>
+   <button v-if="archive.latest" @click="open('The Minutes')">The Minutes <Icon name="book"/></button>
+   <button v-if="archive.violet&&archive.student" @click="reviewChoice='';open('Duplicate Participation Review')">CIVIC · Internal <Icon name="file"/></button>
    <button @click="open('Settings')">Settings <Icon name="settings"/></button>
   </nav>
  </div>
- <footer><span>Chapters 01–05</span><span>Monday &nbsp; / &nbsp; Friday</span></footer>
+ <footer><span>Chapters 01–07</span><span>Monday &nbsp; / &nbsp; Sunday</span></footer>
 </section>
 
 <section v-else-if="screen==='routes'" class="setup page">
@@ -197,8 +228,8 @@ onMounted(()=>window.addEventListener('keydown',key))
  </form>
 </section>
 
-<section v-else class="play page">
- <header>
+<section v-else class="play page" :class="{silent,black:beat.panel==='black'}">
+ <header v-if="!silent">
  <div class="brand"><Icon name="swallow"/><span>{{profile}}</span></div>
  <div class="tools">
  <button v-if="echoOpen" @click="open('Echo')"><Icon name="chat"/> Echo <i v-if="!run.violet&&response<0" class="dot"></i></button>
@@ -210,27 +241,34 @@ onMounted(()=>window.addEventListener('keydown',key))
  </header>
  <div class="stage" :key="beat.art" @click="!beat.options&&answer()">
  <div class="art" :class="beat.art"></div>
- <div class="stamp" v-if="!exhibit"><Icon name="clock"/> {{weekday(beat)}} &nbsp; {{beat.time}} <i></i> {{beat.place}}</div>
+ <Finale v-if="sun" :beat="beat" :last="last" :run="run" :record="record"/>
+ <div class="stamp" v-if="!exhibit&&!beat.panel&&beat.seconds===undefined"><Icon name="clock"/> {{weekday(beat)}} &nbsp; {{beat.time}} <i></i> {{beat.place}}</div>
  <button v-if="exhibit" class="exhibit" :class="{double:display.length===2,triple:display.length===3}" aria-label="Inspect documents" @click.stop="open('Files')">
-  <Plate v-for="id in display" :key="id" :id="id" :friday="fifth"/>
+  <Plate v-for="id in display" :key="id" :id="id" :friday="fifth" :saturday="sixth"/>
   <span><Icon name="load"/> {{display.length>1?'Compare plans':'Inspect'}} · F</span>
  </button>
  <div class="portrait" v-else-if="portrait" :key="beat.who" :style="{'--person':names.indexOf(beat.who)}"></div>
  </div>
  <div tabindex="-1" class="reading" :key="run.at" aria-live="polite"><div class="text">
- <div class="between"><span class="kicker">{{beat.who}}</span><span class="folio">0{{day}} — {{days[day-1]}}</span></div>
+ <div class="between" v-if="!silent"><span class="kicker">{{beat.who}}</span><span class="folio">0{{day}} — {{days[day-1]}}</span></div>
  <h2 v-if="done">{{beat.text}}</h2>
+ <p v-else-if="beat.panel==='paper'">{{endings[last.outcome].title}}</p>
+ <p v-else-if="beat.panel==='postcard'">Three things I remember.</p>
  <p v-else>{{beat.text}}</p>
+ <div v-if="voting" class="motion7"><span v-for="m in sixth.motions" :class="{missing:!m.ready}">{{m.title}} · {{m.note}}</span></div>
  <div v-if="beat.record||correction" class="comparison">
  <div><b>My words</b>{{record.entry}}</div><div><b>Official summary</b>{{record.summary}}</div>
  <div v-if="record.correction"><b>Correction</b>{{record.correction}}</div></div>
- <button class="primary" v-if="readyCompare&&(firstPair||beat.who==='Files'||done)" @click="inspectEvidence">{{fifth.compared?'Review attached pages':'Compare E2 and E3'}}</button>
+ <button class="primary" v-if="readyCompare&&!last.motion&&(firstPair||beat.who==='Files'||done||voting)" @click="inspectEvidence">{{sixth.compared?'Review attached pages':'Compare E2 and E3'}}</button>
  <div v-if="beat.options" class="options">
- <button v-for="([code,text,locked],j) in beat.options" :key="code" :disabled="!!locked" @click="answer(code)"><b>0{{j+1}}</b><span>{{text}} <small v-if="beat.key==='challenge'&&!['Admit','Clarify'].includes(code)">{{code}} 2{{code==='Reason'?' · E2':''}}</small><small v-if="code==='Chairs'">{{locked||'Absurdity 2'}}</small></span></button>
+ <button v-for="([code,text,locked],j) in beat.options" :key="code" :disabled="!!locked" @click="answer(code)"><b>0{{j+1}}</b><span>{{text}} <small v-if="beat.key==='challenge'&&!['Admit','Clarify'].includes(code)">{{code}} 2{{code==='Reason'?' · E2':''}}</small><small v-if="voting&&['Abstain','Object'].includes(code)">Draft passes</small><small v-if="code==='Chairs'">{{locked||'Absurdity 2'}}</small></span></button>
  </div>
  <div v-else-if="done" class="end">
- <p>{{days[day-1]}}’s account is complete. <span v-if="!days[day]">Saturday follows in a later edition.</span></p>
+ <p v-if="!sun">{{days[day-1]}}’s account is complete.</p>
+ <p v-else>{{endings[last.outcome].title}} · {{run.violet?'Violet Mercer':run.name}}</p>
+ <button v-if="sun" @click="open('The Minutes')">The Minutes</button>
  <button v-if="days[day]" class="primary" @click="nextDay">{{days[day]}} · {{titles[day]}} <Icon name="arrow"/></button>
+ <button v-if="sat" @click="open('Files');startFile='hearing'">Sunday papers</button>
  <button @click="open('CIVIC')">Review CIVIC</button><button @click="open('Save game')">Save game</button><button @click="returnTitle" class="primary">Return to title <Icon name="arrow"/></button></div>
  <button v-else class="next" @click="answer()">Continue <Icon name="arrow"/></button>
  </div></div>
@@ -238,9 +276,23 @@ onMounted(()=>window.addEventListener('keydown',key))
 
 <dialog :class="{files:modal==='Files'}" ref="dialog"  @cancel.prevent="close" aria-labelledby="heading">
  <div class="bar"><h3 id="heading">{{pending?'Confirm':modal}}</h3><button class="close" aria-label="Close" @click="close"><Icon name="close"/></button></div>
- <Files v-if="modal==='Files'" :ids="collected" :friday="fifth" :trio="fri" :initial="startFile||exhibit" :attached="fifth.compared" @attach="attach" :violet="run.violet"/>
+ <Files v-if="modal==='Files'" :ids="collected" :friday="fifth" :saturday="sixth" :trio="fri||sat||sun" :sealed="!!last.motion" :initial="startFile||exhibit" :attached="sixth.compared" @attach="attach" :violet="run.violet"/>
  <div v-else class="inside">
  <template v-if="pending"><p>{{pending.text}}</p><div class="between"><button class="cancel" @click="close">Cancel</button><button class="primary" @click="pending.fn">Confirm</button></div></template>
+ <article class="minutes7" v-else-if="modal==='The Minutes'">
+ <b>Greyford Borough Council</b><h3>Special scrutiny hearing</h3>
+ <small>Sunday · 11.00 &nbsp; / &nbsp; Approved extract</small>
+ <h4>Item 7 — Community engagement</h4>
+ <p>A number of residents expressed a range of views.</p><p>Members noted the concerns raised.</p><p>Lessons have been learned.</p>
+ <strong>{{endings[playing&&sun?last.outcome:archive.latest].decision}}</strong>
+ <div class="log" v-if="archive.violet&&archive.student"><b>Related file</b>Duplicate Participation Review · Available from the main menu.</div>
+ </article>
+ <article v-else-if="modal==='Duplicate Participation Review'" class="minutes7">
+ <b>CIVIC · Internal use only</b><h3>Two accounts have described the same event differently.</h3>
+ <p>Both accounts appear to be accurate.</p><p>Please select the incorrect one.</p>
+ <div class="menu"><button @click="review('Violet Mercer')">Violet Mercer</button><button @click="review('The Student')">The Student</button><button disabled>Both accounts are valid.</button></div>
+ <strong v-if="reviewChoice" role="status">{{reviewChoice}} · Unable to mark an accurate account as incorrect. Please try again.</strong>
+ </article>
  <div class="menu" v-else-if="modal==='Menu'">
  <button v-for="s in ['Save game','Load game','History','Settings']" @click="open(s)">{{s}} <Icon name="arrow"/></button>
  <button @click="returnTitle">Return to title <Icon name="back"/></button></div>
@@ -260,15 +312,17 @@ onMounted(()=>window.addEventListener('keydown',key))
  </div></template>
  <template v-else-if="modal==='Echo'"> 
  <template v-if="!run.violet">
- <b class="kicker">{{fri?'Democratic Participation':thu?'Corporate Accountability':wed?'Combat Misinformation':tue?'Protect Local Heritage':'Community Inclusion'}}</b>
- <p>{{fri?'Count every returned form.':thu?'Publish the operator’s fees.':wed?'Remove disputed drawings until verified.':tue?'Keep the Crown exactly as it is.':'Give every resident a say in the new centre.'}}</p>
+ <b class="kicker">{{sun?'Mental Health Awareness':sat?'Freedom of Speech':fri?'Democratic Participation':thu?'Corporate Accountability':wed?'Combat Misinformation':tue?'Protect Local Heritage':'Community Inclusion'}}</b>
+ <p>{{sun?prompt7:sat?microphone:fri?'Count every returned form.':thu?'Publish the operator’s fees.':wed?'Remove disputed drawings until verified.':tue?'Keep the Crown exactly as it is.':'Give every resident a say in the new centre.'}}</p>
  <div class="menu" v-if="response<0"><button v-for="(t,i) in daily" @click="post(i)">{{t}}</button></div>
  <p v-else>{{response===3?'No reply posted.':'Your reply · '+daily[response]}}</p></template>
  <div v-for="b in feed" class="log"><b>{{b.time}} · {{b.who}}</b>{{b.text}}</div>
  </template>
  <template v-else-if="modal==='History'">
- <div v-if="notes.source" class="log"><b>Chatter · Source agreement</b>{{ fifth.first?'Promise broken · first speaking slot':fifth.slot==='Refused'?'Identity protected · second offer declined':third.broken?(collected.includes('schedule')?'Promise broken · schedule received':'Promise broken · schedule due tomorrow'):third.refused?'Identity protected · first offer declined':{Pledge:'Identity protected · promise active',Club:'Thursday Lunch Club · collective credit only',Public:'Public figures only'}[notes.source]}}</div>
- <div v-if="fifth.compared" class="log"><b>Files · Public evidence</b>Cross-reference saved · E2 and E3 attached.</div>
+ <div v-if="notes.source" class="log"><b>Chatter · Source agreement</b>{{ sixth.kept?'A Matter of Principle · promise kept':sixth.fullQuote?'Promise broken · full quotation':fifth.first?'Promise broken · first speaking slot':fifth.slot==='Refused'?'Identity protected · second offer declined':third.broken?(collected.includes('schedule')?'Promise broken · schedule received':'Promise broken · schedule due tomorrow'):third.refused?'Identity protected · first offer declined':{Pledge:'Identity protected · promise active',Club:'Thursday Lunch Club · collective credit only',Public:'Public figures only'}[notes.source]}}</div>
+ <div v-if="sixth.compared" class="log"><b>Files · Public evidence</b>Cross-reference saved · E2 and E3 attached.</div>
+ <div v-if="last.post>=0&&last.post<3" class="log"><b>Echo · Mental Health Awareness</b>{{comments[last.post]}}</div>
+ <div v-if="sixth.post>=0&&sixth.post<3" class="log"><b>Echo · Freedom of Speech</b>{{freedom[sixth.post]}}</div>
  <div v-if="fifth.post>=0&&fifth.post<3" class="log"><b>Echo · Democratic Participation</b>{{participation[fifth.post]}}</div>
  <div v-if="fourth.post>=0&&fourth.post<3" class="log"><b>Echo · Corporate Accountability</b>{{accountability[fourth.post]}}</div>
  <div v-if="third.post>=0&&third.post<3" class="log"><b>Echo · Combat Misinformation</b>{{moderation[third.post]}}</div>
@@ -294,6 +348,10 @@ onMounted(()=>window.addEventListener('keydown',key))
  <button v-else class="primary" @click="addContext">Attach public context</button>
  </template>
  <div v-if="record.reverse" class="log"><b>Friday · 16.00 · Official entry</b>Submitted a response in a non-standard location.</div>
+ <template v-if="history.some(b=>b.panel==='report')">
+ <div class="log"><b>Sunday · My words</b>{{last.line}}</div><div class="log"><b>Official summary</b>{{last.reading}}</div>
+ <div v-if="record.reversal&&!run.choices.civic4" class="log"><b>My response</b><p v-for="b in history.filter(b=>['challenge','motive','context'].includes(b.key)&&b.decision)">{{b.decision}}</p></div>
+ </template>
  <details><summary>Enrolment details</summary><p v-if="run.violet">History · Greyford · 19</p>
  <template v-else><p v-for="(f,i) in fields">{{f[0]}} · {{f[1+run.background[i]]}}</p><p v-for="(skill,i) in skills">{{skill}} · {{run.points[i]}}</p></template></details>
  </template>
