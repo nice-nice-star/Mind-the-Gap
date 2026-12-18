@@ -1,5 +1,7 @@
 <script setup>
 import {ref,computed,onMounted,watch,nextTick} from 'vue'
+import ColdOpen from './ColdOpen.vue'
+import {beginWeek,finish,recover,conversation} from './hypothetical'
 import Finale from './Finale.vue'
 import {sundayState,endings,comments,prompt7} from './sunday'
 import Plate from './Plate.vue'
@@ -28,12 +30,21 @@ const done=computed(()=>beat.value.who==='End of '+days[day.value-1])
 const sun=computed(()=>day.value===7)
 const last=computed(()=>sundayState(run.value))
 const archive=ref({})
+const scene=computed(()=>run.value.coldOpen)
+const exchanges=computed(()=>scene.value?conversation(scene.value):[])
+function advanceOffice(skip=false){
+ if(!scene.value||modal.value)return
+ if(skip||scene.value.at+1>=exchanges.value.length){
+  delete run.value.coldOpen
+  ping('civic')
+ }else scene.value.at++
+ save()
+}
 const reviewChoice=ref('')
 const silent=computed(()=>sun.value&&(beat.value.seconds===0||['bird','card','black'].includes(beat.value.panel)))
 const voting=computed(()=>beat.value.key?.endsWith('7.MOTION'))
 function complete(){
- const route=run.value.violet?'violet':'student'
- archive.value={...archive.value,[route]:last.value.outcome,latest:last.value.outcome}
+ archive.value=finish(archive.value,run.value)
  write('completion7',archive.value).catch(failure)
 }
 function review(name){
@@ -88,7 +99,7 @@ const names=['Violet','Oliver','Yusuf','Margaret']
 const portrait=computed(()=>names.includes(beat.value.who)&&(['desk','street','pub'].includes(beat.value.art)||(fri.value&&beat.value.art==='hall'))&&!(run.value.violet&&beat.value.who==='Violet')&&beat.value.who!==run.value.name)
 const copy=x=>JSON.parse(JSON.stringify(x))
 const label=s=>s.violet?'I · Violet Mercer':'II · '+s.name
-function stamp(s){let b=script(s)[s.at];return weekday(b)+' · '+b.place+' · '+b.time+'  /  '+new Date(s.stamp).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}
+function stamp(s){let b=script(s)[s.at];return (s.coldOpen?'Mon · Council offices · 08.47':weekday(b)+' · '+b.place+' · '+b.time)+'  /  '+new Date(s.stamp).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}
 let timer
 function flash(t){notice.value=t;clearTimeout(timer);timer=setTimeout(()=>notice.value='',2600)}
 function failure(){blocked.value=true}
@@ -101,7 +112,9 @@ async function save(i=0,clear=false){
 onMounted(async()=>{
  try{
  await Promise.all(slots.value.map(async(_,i)=>{let s=await read('slot'+i);if(valid(s))slots.value[i]=s}))
- archive.value=await read('completion7')||{}
+ const saved=await read('completion7')||{}
+ archive.value=recover(saved,slots.value)
+ if(!saved.previous&&archive.value.previous)await write('completion7',archive.value)
  Object.assign(prefs.value,await read('preferences')||{})
  }catch{failure()}
  ready.value=true
@@ -118,7 +131,15 @@ function open(title){
 function close(){dialog.value.close();modal.value='';pending.value=null}
 function confirm(text,fn){pending.value={text,fn};nextTick(()=>dialog.value.querySelector('.cancel')?.focus())}
 function begin(s){
- const fn=()=>{close();run.value=copy(s);go('play');ping('civic');save()}
+ const fn=()=>{
+  close()
+  const week=copy(s)
+  beginWeek(week,archive.value)
+  run.value=week
+  go('play')
+  ping(week.coldOpen?'':'civic')
+  save()
+ }
  if(slots.value[0]){open('New game');confirm('Starting a new game replaces the autosave. Manual saves will be kept.',fn)}
  else fn()
 }
@@ -161,6 +182,13 @@ function toggleSound(){prefs.value.volume=prefs.value.volume?0:35;ping()}
 function returnTitle(){close();go('title')}
 function key(e){
  if(!playing.value||e.ctrlKey||e.metaKey||e.altKey||e.repeat||modal.value)return
+ if(scene.value){
+  if(e.key==='Escape')open('Menu')
+  if((e.key===' '||e.key==='Enter')&&!e.target.closest('button')){
+   e.preventDefault();advanceOffice()
+  }
+  return
+ }
  if(e.key.toLowerCase()==='f')open('Files')
  if(e.key==='Escape')open('Menu')
  if(e.key===' '||e.key==='Enter'){
@@ -228,7 +256,9 @@ onMounted(()=>window.addEventListener('keydown',key))
  </form>
 </section>
 
-<section v-else class="play page" :class="{silent,black:beat.panel==='black'}">
+<ColdOpen v-else-if="scene" :scene="scene" :line="exchanges[scene.at]" :volume="prefs.volume" :paused="!!modal"
+ @advance="advanceOffice()" @skip="advanceOffice(true)" @menu="open('Menu')" @sound="toggleSound"/>
+<section v-else class="play page"  :class="{silent,black:beat.panel==='black'}">
  <header v-if="!silent">
  <div class="brand"><Icon name="swallow"/><span>{{profile}}</span></div>
  <div class="tools">
@@ -294,7 +324,7 @@ onMounted(()=>window.addEventListener('keydown',key))
  <strong v-if="reviewChoice" role="status">{{reviewChoice}} · Unable to mark an accurate account as incorrect. Please try again.</strong>
  </article>
  <div class="menu" v-else-if="modal==='Menu'">
- <button v-for="s in ['Save game','Load game','History','Settings']" @click="open(s)">{{s}} <Icon name="arrow"/></button>
+ <button v-for="s in (scene?['Save game','Load game','Settings']:['Save game','Load game','History','Settings'])" @click="open(s)">{{s}} <Icon name="arrow"/></button>
  <button @click="returnTitle">Return to title <Icon name="back"/></button></div>
  <template v-else-if="modal==='Settings'">
  <label>Text size · {{prefs.size}}%<input type="range" min="85" max="200" step="5" v-model.number="prefs.size"></label>

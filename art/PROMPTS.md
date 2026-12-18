@@ -39,3 +39,7 @@ Show the BACK side of this same weathered gig handbill as an edge-to-edge flat s
 ## Sunday
 
 Built-in ImageGen using the views and town plates as visual references. A square sheet of eight equal landscape frames in two columns and four rows. British social realism, broken nib ink, muted gouache, newsprint grain. Row one shows the missing shelter opposite the Crown and the hearing from the microphone. Row two places Violet at the lectern from the second row, then cuts to the red lamp and stopwatch. Row three pairs demolition with a refurbished chain pub. Row four pairs a deferred planning notice with afternoon light and a swallow over the cranes. The game selects each frame in CSS. The Gazette, CIVIC strip and student card are rendered in the interface.
+
+## A Hypothetical Conversation
+
+Built-in ImageGen, a two-column, three-row sheet of widescreen stills. Period borough offices, venetian blinds, harbour cranes, a rotary phone, porcelain cups, ink and gouache on newsprint. The final pass seats both men at ease. Arthur Bell wears navy with a gold-striped tie and holds the paperwork low. Sir Edmund Vale wears grey chalk stripe and a burgundy tie. His gaze stays on Bell or on his file. Hold the two-shot for exchanges where the pause matters. The other frames show the empty office, the two close-ups, the questionnaire and the pen. The case cover uses live text.

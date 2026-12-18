@@ -1,3 +1,4 @@
+import {conversation} from './hypothetical'
 import {script,type Run} from './story'
 const db=new Promise<IDBDatabase>((resolve,reject)=>{
  const r=indexedDB.open('greyford-monday',1)
@@ -26,5 +27,5 @@ export async function write(key:string,value:any){
  })
 }
 export function valid(s:Run){
- try{return s.version===1 && Array.isArray(s.points) && Boolean(script(s)[s.at])}catch{return false}
+ try{return (!s.coldOpen||!!conversation(s.coldOpen)[s.coldOpen.at]) && s.version===1 && Array.isArray(s.points) && Boolean(script(s)[s.at])}catch{return false}
 }

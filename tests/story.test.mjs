@@ -538,3 +538,43 @@ test('Sunday · Friday totals do not select a motion and the microphone cannot r
   assert(lines.some(b=>b.text.includes('£9.50')))
  }
 })
+
+import {conversation,beginWeek,recover,finish} from '../src/hypothetical.ts'
+test('Cold open · first game, old records, and a frozen replay context',()=>{
+ const first=newRun(true)
+ beginWeek(first,{})
+ assert.equal(first.coldOpen,undefined)
+ const {s}=daySeven(false,{'D5.FORM':'Reverse','D7.MOTION':'B'})
+ const legacy={latest:'B',student:'B'}
+ const recovered=recover(legacy,[{...s,at:0},null,s])
+ assert.equal(recovered.previous.name,s.name)
+ assert.equal(recovered.previous.reverse,true)
+ assert.equal(recover(legacy,[{...s,at:0}]).previous,undefined)
+ const replay=newRun(true)
+ beginWeek(replay,recovered)
+ assert.equal(replay.coldOpen.trial,2)
+ assert.deepEqual(script(replay),script(first))
+ const lines=conversation(replay.coldOpen)
+ assert(lines.some(b=>b.text.includes('Against demolition')))
+ assert(lines.some(b=>b.text.includes('public health')))
+ assert(!lines.some(b=>b.text.includes('Higher education')))
+ assert.equal(lines.at(-2).shot,'file')
+ const next=finish(recovered,{...daySeven(true).s,trial:2})
+ const third=newRun()
+ beginWeek(third,next)
+ const extra=conversation(third.coldOpen)
+ assert.equal(third.trial,3)
+ assert(extra.some(b=>b.text.includes('Higher education')))
+ assert(extra.some(b=>b.text.includes('Duplicate Participation Review')))
+ assert.deepEqual(conversation(structuredClone(replay.coldOpen)),lines)
+})
+test('Cold open · a single previous outcome and Echo streak select the inserts',()=>{
+ for(const [outcome,phrase] of [['A','six days early'],['B','public health'],['C','Of its independence']]){
+  for(const [streak,line] of [['A Man for All Seasons','Particularly then'],['Independent, Apparently','dependent form'],['','']]){
+   const lines=conversation({trial:2,at:0,both:false,previous:{outcome,streak}})
+   assert(lines.some(b=>b.text.includes(phrase)))
+   if(line)assert(lines.some(b=>b.text.includes(line)))
+   assert.equal(lines.filter(b=>/Particularly then|dependent form/.test(b.text)).length,Number(!!line))
+  }
+ }
+})

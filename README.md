@@ -85,7 +85,15 @@ Select **Sunday · Lessons Have Been Learned** at Saturday’s close. A manual s
 
 **The Minutes** and the title illustration follow the latest completed outcome. Finish both accounts in the same browser profile and origin to unlock **CIVIC · Internal**. The review is fictional and does not change your saves. The game never requests your home address.
 
-The local IndexedDB entry `completion7` records the latest outcome for each completed account and the last finish overall. It survives starting a new game and deleting individual slots. Clearing this browser’s site data also removes the unlocks.
+### A Hypothetical Conversation
+
+After finishing either account, choose **New game**, select an account and confirm the new week. Monday now begins at 08.47 in the Chief Executive’s office. Click or use Space or Enter to advance. **Skip scene** goes straight to college. The menu offers manual saves, loading and settings. **Continue** resumes from the saved line.
+
+The office exchange responds to the previous ending, the reverse of the questionnaire and a seven-day Echo streak. Later trials and the two-account review have separate inserts. The conversation is outside the playable characters’ records. The week itself starts with fresh choices.
+
+[Two-shot](preview/office-pair.jpg) · [Arthur Bell](preview/office-bell.jpg) · [Sir Edmund Vale](preview/office-vale.jpg)
+
+The local IndexedDB entry `completion7` records each route’s outcome, the latest completed trial number and the previous participant’s display name, outcome, reverse response flag and Echo streak. Older records can recover details from a matching completed save. Missing details are omitted. It survives starting a new game and deleting individual slots. Clearing this browser’s site data also removes the unlocks.
 
 A cross-save achievement gallery, native desktop packaging and production character layers are outside this version. The computer room shares the college illustration. The plan sheets and handbill are reference material. They do not count as the room diary or procurement evidence. Upbringing affects Monday evening. Cultural ties affect Tuesday’s conversation about the sale. Finance changes the Student’s question about the staffing worksheet on Friday.
 
@@ -98,3 +106,5 @@ Vue 3 renders the current beat from src/story.ts and the daily scripts src/tuesd
 For an optional browser smoke test, make Playwright available to Node and point CHROME_BIN at a local Chrome executable if it is not installed at /usr/bin/google-chrome. Run `node tests/browser.cjs` after building. The test uses an isolated context and writes screenshots to /tmp. Set ROUTE=student or ROUTE=violet for shorter runs.
 
 Run `node --experimental-strip-types tests/sunday.cjs` with the same Playwright setup to exercise Sunday separately. The test creates Saturday autosaves in a temporary browser profile, visits each ending, reloads the final report and checks the two-account unlock.
+
+Run `node --experimental-strip-types tests/office.cjs` with Playwright to check first-play gating, completion, both new-game routes, resuming the office scene and skipping it.

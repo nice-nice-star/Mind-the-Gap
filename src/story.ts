@@ -1,3 +1,4 @@
+import type {ColdOpen} from './hypothetical.ts'
 import {sunday} from './sunday.ts'
 import {saturday} from './saturday.ts'
 import {friday} from './friday.ts'
@@ -15,7 +16,7 @@ export const echo=['Everyone gets a say.','Ask the regular users first.','Who de
 export function newRun(violet=false){
   return {version:1,violet,name:violet?'Violet Mercer':'Alex Taylor',title:'',background:violet?[0,0,0]:[1,0,0],points:[...presets.Reporter],choices:{} as Record<string,string>,at:0,post:-1,stamp:0}
 }
-export type Run=ReturnType<typeof newRun>
+export type Run=ReturnType<typeof newRun> & {trial?:number,coldOpen?:ColdOpen}
 type Option=[string,string, string?]
 export type Exhibit = "a" | "b" | "pair" | "front" | "booking" | "back" | "diary" | "notice" | "crop" | "full" | "schedule" | "declaration" | "press" | "bulletin" | "sketch" | "trio" | "slips" | "survey" | "copy" | "gazette" | "summons" | "placards" | "hearing"
 export type Beat={day?:2|3|4|5|6|7,seconds?:number,panel?:'black'|'card'|'bird'|'report'|'paper'|'postcard',exhibit?:Exhibit,place:string,time:string,art:string,who:string,text:string,key?:string,options?:Option[],decision?:string,record?:boolean}
