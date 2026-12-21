@@ -245,6 +245,7 @@ test('Thursday · only opposite public commitments count, once per save',()=>{
   const changed=['LocalDuty','DutyLocal'].includes(before+now)
   assert.equal(state.reversal,changed)
   assert.equal(lines.filter(b=>b.key==='challenge').length,+changed)
+  assert.equal(lines.filter(b=>b.key==='proof4').length,Number(!changed))
   const old=file(s,lines.filter(b=>b.day!==4))
   assert.equal(record.concern,old.concern+Number(changed))
   assert.equal(record.reversal,changed)
@@ -577,4 +578,47 @@ test('Cold open · a single previous outcome and Echo streak select the inserts'
    assert.equal(lines.filter(b=>/Particularly then|dependent form/.test(b.text)).length,Number(!!line))
   }
  }
+})
+
+test('Print room · six skills, three ordinary replies and a private proof',()=>{
+ const base={thread2:'Pass',thread4:'Pass','D4.VISIT':'Hall','D4.LEAD':'Fold'}
+ const reference=dayFour(false,{...base,proof4:'Pass'})
+ const endings={Reason:'Wednesday is now',Empathy:'paper form',Rhetoric:'initials off',Nerve:'offices are now closed',Cynicism:'underlines the question',Absurdity:'Neither of you laughs',Ring:'little longer',Council:'They sent me the leaflet',Pass:'dry corner'}
+ for(const [proof4,fragment] of Object.entries(endings)){
+  const points=['Rhetoric','Cynicism','Absurdity'].includes(proof4)?presets['Local wit']:presets.Reporter
+  const {s,lines,state,ids,record}=dayFour(false,{...base,proof4},points)
+  const at=lines.findIndex(b=>b.key==='proof4')
+  assert.equal(lines[at].place,'College print room')
+  assert.deepEqual(lines[at].options.map(o=>o[0]),['Ring',...(points===presets.Reporter?['Reason','Empathy','Nerve']:['Rhetoric','Cynicism','Absurdity']),'Council','Pass'])
+  assert(lines.slice(at+1,lines.findIndex(b=>b.key==='D4.LEAD')).some(b=>b.text.includes(fragment)))
+  assert.equal(state.proof,proof4)
+  assert.equal(state.oliverTrust,proof4==='Rhetoric'?0:1)
+  assert.deepEqual(ids,reference.ids)
+  assert.deepEqual(record,reference.record)
+  const waiting=structuredClone(s)
+  delete waiting.choices.proof4
+  assert.equal(script(waiting).length,at+1)
+  assert.equal(script(waiting).at(-1).decision,undefined)
+ }
+ assert(!dayFour(true,{}).lines.some(b=>b.key==='proof4'))
+})
+test('Print room · no borrowing a later annex or moving a legacy save',()=>{
+ const picks={'D3.ACCESS':'Refused','D4.VISIT':'Shop','D4.LEAD':'Fold',proof4:'Absurdity'}
+ const {s,lines,state}=dayFour(false,picks,[2,2,1,1,2,2])
+ assert(state.schedule&&!state.scheduleBeforeThread)
+ assert.deepEqual(lines.find(b=>b.key==='proof4').options.map(o=>o[0]),['Ring','Empathy','Cynicism','Absurdity','Council','Pass'])
+ assert(lines.some(b=>b.text.includes('alternate Wednesdays')))
+ const legacy=structuredClone(s)
+ delete legacy.printRoom
+ delete legacy.choices.proof4
+ const start=lines.findIndex(b=>b.key==='thread4')+1
+ const end=lines.findIndex(b=>b.text.startsWith('I’ve got an hour before'))
+ assert.deepEqual(script(legacy),[...lines.slice(0,start),...lines.slice(end)])
+ const sunday=daySeven(false).s
+ const old=structuredClone(sunday)
+ delete old.printRoom
+ delete old.choices.proof4
+ old.at=script(old).length-1
+ assert.equal(script(JSON.parse(JSON.stringify(old)))[old.at].who,'End of Sunday')
+ assert.deepEqual(script(old).find(b=>b.key==='D7.MOTION'),script(sunday).find(b=>b.key==='D7.MOTION'))
 })

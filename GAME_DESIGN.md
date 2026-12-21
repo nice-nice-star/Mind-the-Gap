@@ -199,6 +199,22 @@ A document has a short plain-English summary, a dated facsimile, a highlighted r
 
 ## 6. Political role-playing
 
+### P1.1 · Who unlocks the door?
+
+On Thursday at 20.10 the student can [check Oliver’s leaflet](story/STUDENT_WEEK.md#who-unlocks-the-door). Compare the two public posts first. Local ↔ Duty goes to Violet’s existing challenge. Every other pair, including silence, goes to the print room. Give the student one private reply before the existing favour. Use the same skill labels as the challenge. Never roll or charge a favour.
+
+| Reply | What changes in the room |
+|---|---|
+| Reason 2 + E2 already held | Oliver replaces an open-ended promise with the two guaranteed hours. Later collection cannot unlock this reply. |
+| Empathy 2 | Graham asks the student to request a paper form on Sunday. He does not delegate his vote. |
+| Rhetoric 2 | Oliver prints a vague substitute and removes his initials. Oliver trust −1, cumulative with the independent folding decision. |
+| Nerve 2 | The council switchboard answers after hours. No service hours are established. |
+| Cynicism 2 | Oliver writes down a procurement question. No payment is inferred. |
+| Absurdity 2 | Oliver calls it demand management. Only quote the exact hours with E2. |
+| Ring / Council / Pass | Leave a blank contact line, send the question back or return the sheet. Always available. |
+
+Keep `proof4` in the private history. It grants no evidence, endorsement, motion or CIVIC concern. The draft is distinct from Violet’s swallow handbill. The new scene ends at the folding offer. Planned later beats include the student’s seventeen seconds, CIVIC’s paraphrases and the selective quotation “I was extremely satisfied.” None is triggered by a private remark alone.
+
 ### Skills and dialogue checks
 
 Start each skill at 1. Distribute four extra points, maximum 3 per skill. Offer quick builds such as **Reporter** (+2 Reason, +1 Empathy, +1 Nerve) and **Local wit** (+2 Absurdity, +1 Rhetoric, +1 Cynicism). A relevant document or background can add 1 to a specific check. Display the requirement and the reason for a bonus. Use deterministic thresholds of 2–4. Always provide an ordinary response.

@@ -295,6 +295,156 @@ You've got the same page as me.
 
 *If Rhetoric opens the thread, show both complete posts and offer “Yes, that's what I wrote” or “I never wrote that.” Only the latter counts as denial. Record candour for admission, correction, acknowledgment, Reason, Empathy or Nerve. Leave evasions unresolved. None of these spends the favour.*
 
+#### Who unlocks the door?
+
+*20.10 · College print room. Student only. After the public reply or silence, play this private exchange only if there was no Local ↔ Duty reversal. Never run both scenes. Return to the folding offer even if the student says nothing.*
+
+*Oliver is folding a rather optimistic number of leaflets. One has acquired a tea stain in the shape of Wales.*
+
+**OLIVER** Would you mind checking something for me?
+
+**STUDENT** The spelling?
+
+**OLIVER** The truth, preferably. We’ve already paid for the spelling.
+
+**GREYFORD CONNECT · DRAFT LEAFLET** A place for everyone. Open Monday to Friday. Help when you need it.
+
+**OLIVER** Margaret says Graham wants to know if someone could help him with an application on a Tuesday, once we’re open.
+
+**STUDENT** Could they?
+
+**OLIVER** Well, the building would be open.
+
+*A sheet of paper emerges from the printer. Neither of you takes it.*
+
+**CHOICE · What do you do about the last line?**
+
+*Choose one. Always offer Ring, Council and Pass. Each named skill requires 2 points. Reason also requires the schedule before the thread. No new exhibit, public post or change of stance.*
+
+**Ring · Could you leave a number for people to ring?**
+
+*Oliver draws a line under “Enquiries”.*
+
+**OLIVER** Whose number?
+
+*You both look at the blank line. He makes it a little longer.*
+
+**Reason · Five days with a building. Two hours with a person. Which Tuesday were you thinking of?**
+
+**OLIVER** Wednesday.
+
+**STUDENT** That’s a rather serious defect in a Tuesday.
+
+*You lay the schedule beside the proof. Oliver runs a red line through “Help when you need it”.*
+
+**OLIVER** “Staffed help guaranteed on Wednesdays, ten till twelve.” Will that do?
+
+**STUDENT** For the leaflet, yes.
+
+*He folds the sheet the other way. Wednesday is now on the outside.*
+
+**Empathy · Has anyone asked Graham what he actually wants?**
+
+**OLIVER** Help with his application.
+
+**STUDENT** Did he say that?
+
+**OLIVER** Margaret said that.
+
+**STUDENT** And Graham?
+
+*Oliver rings him. You get as far as folding Wales in half before he hands you the phone.*
+
+**GRAHAM · TELEPHONE** A paper form, please. Would you mind asking for one on Sunday?
+
+**STUDENT** Of course. Anything else?
+
+**GRAHAM · TELEPHONE** Tell Margaret I was a solicitor for thirty-one years. If she’s still stuck on hers, I’ll pop round.
+
+*Oliver writes “Ask for a paper form” on the back of your copy. He gives it to you, not the printer.*
+
+**Rhetoric · Try “Access to assistance throughout the working week”.**
+
+**OLIVER** Is that true?
+
+**STUDENT** It depends what you mean by access.
+
+**OLIVER** And assistance?
+
+**STUDENT** Yes.
+
+*He types it in. Then he takes his initials off the bottom of the proof.*
+
+**OLIVER** You’re going to do terribly well.
+
+*You aren’t entirely sure it was a compliment.*
+
+**Nerve · Ring the council. Put them on speaker.**
+
+**OLIVER** It’s ten past eight.
+
+**STUDENT** I need help.
+
+*He dials the number under the borough crest and sets his phone down on Wales.*
+
+**RECORDED VOICE** Thank you for calling Greyford Borough Council. Your call is important to us.
+
+*The printer produces another twelve copies of “Help when you need it”.*
+
+**RECORDED VOICE** Our offices are now closed.
+
+**OLIVER** Shall I put that on the leaflet?
+
+*He presses STOP. The printer finishes the job.*
+
+**Cynicism · Who gets paid for keeping the place open when there’s nobody there to help?**
+
+**OLIVER** I don’t know that anybody does.
+
+**STUDENT** Who would know?
+
+**OLIVER** Procurement, I suppose.
+
+*He turns the leaflet over and writes “Who pays for the cover?”*
+
+**OLIVER** You do realise somebody might genuinely be trying to help?
+
+**STUDENT** I know. It makes things considerably more complicated.
+
+*He underlines the question mark twice.*
+
+**Absurdity · Could we arrange for Graham to need help on Wednesdays?**
+
+**OLIVER** I’m sorry?
+
+*With E2* **STUDENT** “Between ten and twelve, preferably.” *Otherwise* **STUDENT** “We could start with alternate Wednesdays. Ease him into it.”
+
+*Oliver looks down at the leaflet.*
+
+**OLIVER** That would solve the staffing problem.
+
+**STUDENT** Entirely.
+
+*He writes something in the margin.*
+
+**OLIVER** I’ll put it down as demand management.
+
+*Neither of you laughs.*
+
+**Council · I think you ought to ask the council.**
+
+**OLIVER** I did. They sent me the leaflet.
+
+*He writes “Please see over” on the front and a question on the back.*
+
+**Pass · Pass the leaflet back.**
+
+*Oliver takes the sheet by its dry corner and slips it back into the pile.*
+
+*Continuity · Store the selected reply as `proof4`. Rhetoric costs one point of Oliver’s trust when he removes his initials. Graham authorises a request for a form only. His work history stays private. The phone message concerns council office hours today. It says nothing about future staffing. The pencilled question does not establish misconduct.*
+
+#### The folding machine
+
 **OLIVER**  
 I've got an hour before they lock up. I can get you the bit you missed if you take my place on the folding machine.
 

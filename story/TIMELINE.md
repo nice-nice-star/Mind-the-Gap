@@ -19,7 +19,7 @@ Use the [Route II dialogue inserts](STUDENT.md) within the following slots. Thes
 | Mon | D1.REP and D1.VISIT contrast Oliver’s pitch with the shelter or computer room | Community Inclusion |
 | Tue | D2.VISIT stores a public statement on local control after either visit | Protect Local Heritage |
 | Wed | D3.IMAGE distinguishes correcting the claimed approval from changing a political principle | Combat Misinformation |
-| Thu | D4.LEAD checks the Tuesday quote before the practical favour | Corporate Accountability |
+| Thu | 20.10 · thread4 → Violet challenges a reversal OR Oliver checks the leaflet in private (proof4) → D4.LEAD | Corporate Accountability |
 | Fri | D5.FORM recalls candour or denial and offers a private reaction | Democratic Participation |
 | Sat | D6.VISIT opens the same discussion on either itinerary | Freedom of Speech |
 | Sun | D7.WITNESS opens the last post. Play the appropriate second-row thought at Violet’s turn and evaluate streaks before the report | Mental Health Awareness |

@@ -14,7 +14,7 @@ export const skills=['Reason','Empathy','Rhetoric','Nerve','Cynicism','Absurdity
 export const presets={Reporter:[3,2,1,2,1,1],'Local wit':[1,1,2,1,2,3]}
 export const echo=['Everyone gets a say.','Ask the regular users first.','Who decided that?','Skip']
 export function newRun(violet=false){
-  return {version:1,violet,name:violet?'Violet Mercer':'Alex Taylor',title:'',background:violet?[0,0,0]:[1,0,0],points:[...presets.Reporter],choices:{} as Record<string,string>,at:0,post:-1,stamp:0}
+  return {version:1,printRoom:true,violet,name:violet?'Violet Mercer':'Alex Taylor',title:'',background:violet?[0,0,0]:[1,0,0],points:[...presets.Reporter],choices:{} as Record<string,string>,at:0,post:-1,stamp:0}
 }
 export type Run=ReturnType<typeof newRun> & {trial?:number,coldOpen?:ColdOpen}
 type Option=[string,string, string?]

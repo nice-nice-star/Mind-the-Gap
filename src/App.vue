@@ -111,7 +111,11 @@ async function save(i=0,clear=false){
 }
 onMounted(async()=>{
  try{
- await Promise.all(slots.value.map(async(_,i)=>{let s=await read('slot'+i);if(valid(s))slots.value[i]=s}))
+ await Promise.all(slots.value.map(async(_,i)=>{let s=await read('slot'+i);if(valid(s)){
+  // Saves use beat indices. Only opt older runs in before the scripts diverge.
+  if(!s.choices.thread4)s.printRoom=true
+  slots.value[i]=s
+ }}))
  const saved=await read('completion7')||{}
  archive.value=recover(saved,slots.value)
  if(!saved.previous&&archive.value.previous)await write('completion7',archive.value)
@@ -291,7 +295,7 @@ onMounted(()=>window.addEventListener('keydown',key))
  <div v-if="record.correction"><b>Correction</b>{{record.correction}}</div></div>
  <button class="primary" v-if="readyCompare&&!last.motion&&(firstPair||beat.who==='Files'||done||voting)" @click="inspectEvidence">{{sixth.compared?'Review attached pages':'Compare E2 and E3'}}</button>
  <div v-if="beat.options" class="options">
- <button v-for="([code,text,locked],j) in beat.options" :key="code" :disabled="!!locked" @click="answer(code)"><b>0{{j+1}}</b><span>{{text}} <small v-if="beat.key==='challenge'&&!['Admit','Clarify'].includes(code)">{{code}} 2{{code==='Reason'?' · E2':''}}</small><small v-if="voting&&['Abstain','Object'].includes(code)">Draft passes</small><small v-if="code==='Chairs'">{{locked||'Absurdity 2'}}</small></span></button>
+ <button v-for="([code,text,locked],j) in beat.options" :key="code" :disabled="!!locked" @click="answer(code)"><b>0{{j+1}}</b><span>{{text}} <small v-if="['challenge','proof4'].includes(beat.key)&&skills.includes(code)">{{code}} 2{{code==='Reason'?' · E2':''}}</small><small v-if="voting&&['Abstain','Object'].includes(code)">Draft passes</small><small v-if="code==='Chairs'">{{locked||'Absurdity 2'}}</small></span></button>
  </div>
  <div v-else-if="done" class="end">
  <p v-if="!sun">{{days[day-1]}}’s account is complete.</p>

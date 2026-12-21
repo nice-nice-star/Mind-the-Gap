@@ -2,6 +2,8 @@
 
 [Play Monday to Sunday in a browser](Mind%20the%20Gap.html) · [Design](GAME_DESIGN.md) · [Art Bible](ART_BIBLE.html) · [Shared week](story/TIMELINE.md)
 
+[一周目创作复盘](docs/FIRST_PLAYTHROUGH.md) · [后续开发大纲](docs/NEXT_EDITION.md) · Internal notes in Chinese, including spoilers.
+
 The single HTML file includes the English story, original concept plates, interface and synthesised audio. It runs offline. Open that file directly in a current desktop browser. The smaller index.html is the development entry point and requires Vite.
 
 ## Play
@@ -35,6 +37,7 @@ Choose **Thursday · The Bigger Picture** at Wednesday’s close, including afte
 - Choose the town hall for the service schedule or the high street for the delivery check and the encounter at the copier. Oliver can collect a missing schedule in the evening. If you already have one, he can check the alternative unloading point.
 - With both public pages in hand, use **Files → Compare evidence → Attach both pages**. Reading the documents alone leaves them separate. You can attach them later, including on the closing screen.
 - The Student can revisit Tuesday’s public statement. A direct reversal invites a response from Violet. The available skill replies depend on what you knew before taking Oliver’s offer. Review the two quotations in CIVIC and attach public context if desired.
+- **Who unlocks the door?** At 20.10, keep your position or decline to post to check Oliver’s leaflet privately. Try Reporter with the town hall schedule, then Local wit. Returning the sheet is always possible. Saves made before this update that have already answered Thursday’s post keep their old sequence.
 
 ### Friday · Public Consultation
 
@@ -104,6 +107,8 @@ Use Node 22.13 or newer and npm. Run `npm ci` then `npm run dev` for the local s
 Vue 3 renders the current beat from src/story.ts and the daily scripts src/tuesday.ts, src/wednesday.ts, src/thursday.ts, src/friday.ts, src/saturday.ts, src/sunday.ts and src/ending.ts. A save holds the route, player profile, decision map, Echo response and cursor. Rebuilding the history from those inputs prevents double application of effects. Keep stable identifiers and increment the save version or provide a migration when reordering scenes. The current slice uses this TypeScript script in place of Ink.
 
 For an optional browser smoke test, make Playwright available to Node and point CHROME_BIN at a local Chrome executable if it is not installed at /usr/bin/google-chrome. Run `node tests/browser.cjs` after building. The test uses an isolated context and writes screenshots to /tmp. Set ROUTE=student or ROUTE=violet for shorter runs.
+
+Run `node --experimental-strip-types tests/print-room.cjs` with Playwright to check the narrow-screen skill menu, keyboard selection, private history boundary and autosave positions before and after P1.1.
 
 Run `node --experimental-strip-types tests/sunday.cjs` with the same Playwright setup to exercise Sunday separately. The test creates Saturday autosaves in a temporary browser profile, visits each ending, reloads the final report and checks the two-account unlock.
 

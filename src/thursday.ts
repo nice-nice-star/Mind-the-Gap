@@ -29,6 +29,7 @@ export function thursdayState(s:Run){
  const scheduleBeforeThread=wed.early||visit==='Hall'
  const favour=lead==='Late'||lead==='Fold'
  const reversal=!vi&&((c.thread2==='Local'&&c.thread4==='Duty')||(c.thread2==='Duty'&&c.thread4==='Local'))
+ const proof=!vi&&!reversal&&s.printRoom?c.proof4:undefined
  const response=c.challenge,admit=response==='Admit',deny=c.context==='Deny'
  const candid=['Admit','Clarify','Reason','Empathy','Nerve'].includes(response)||c.context==='Own'
  const trust=Number(admit||response==='Nerve')-Number(deny||response==='Cynicism')
@@ -41,7 +42,7 @@ export function thursdayState(s:Run){
   callback:!reversal?'ordinary':deny?'denial':candid?'candour':'unresolved',
   advantage:response==='Cynicism',violetTrust:clamp(wed.violetTrust+trust,-2,2),
   yusufTrust:clamp(tue.yusufTrust+Number(route==='Redacted'),-2,2),
-  oliverTrust:Number(lead==='Fold')-Number(lead==='Cynic'),
+  proof,oliverTrust:Number(lead==='Fold')-Number(lead==='Cynic')-Number(proof==='Rhetoric'),
   conviction:Number(response==='Clarify'),
   conformity:clamp(2-Number(c.pitch==='Refuse')+Number(response==='Nerve'||c.motive==='Approval')),
   curiosity:clamp(2+Number(response==='Reason')+Number(compared)),
@@ -194,6 +195,97 @@ export function thursday(s:Run,lines:Beat[],pause:object){
      ask('context','Both posts are still there.',[['Own','Yes, that’s what I wrote.'],['Deny','I never wrote that.']])
      break
     case 'Absurdity':v('It was raining then as well.');break
+   }
+  }else if(s.printRoom){
+   n('Oliver is folding a rather optimistic number of leaflets. One has acquired a tea stain in the shape of Wales.')
+   o('Would you mind checking something for me?')
+   me('The spelling?')
+   o('The truth, preferably. We’ve already paid for the spelling.')
+   say('Greyford Connect · Draft leaflet','A place for everyone. Open Monday to Friday. Help when you need it.')
+   o('Margaret says Graham wants to know if someone could help him with an application on a Tuesday, once we’re open.')
+   me('Could they?')
+   o('Well, the building would be open.')
+   n('A sheet of paper emerges from the printer. Neither of you takes it.')
+   const replies:NonNullable<Beat['options']>=[['Ring','Could you leave a number for people to ring?']]
+   const [reason,empathy,rhetoric,nerve,cynicism,absurdity]=s.points
+   if(reason>=2&&state.scheduleBeforeThread)replies.push(['Reason','Five days with a building. Two hours with a person. Which Tuesday were you thinking of?'])
+   if(empathy>=2)replies.push(['Empathy','Has anyone asked Graham what he actually wants?'])
+   if(rhetoric>=2)replies.push(['Rhetoric','Try “Access to assistance throughout the working week”.'])
+   if(nerve>=2)replies.push(['Nerve','Ring the council. Put them on speaker.'])
+   if(cynicism>=2)replies.push(['Cynicism','Who gets paid for keeping the place open when there’s nobody there to help?'])
+   if(absurdity>=2)replies.push(['Absurdity','Could we arrange for Graham to need help on Wednesdays?'])
+   replies.push(['Council','I think you ought to ask the council.'],['Pass','Pass the leaflet back.'])
+   ask('proof4','What do you do about the last line?',replies,'Who unlocks the door?')
+   switch(state.proof){
+    case 'Reason':
+     o('Wednesday.')
+     me('That’s a rather serious defect in a Tuesday.')
+     n('You lay the schedule beside the proof. Oliver runs a red line through “Help when you need it”.')
+     o('“Staffed help guaranteed on Wednesdays, ten till twelve.” Will that do?')
+     me('For the leaflet, yes.')
+     n('He folds the sheet the other way. Wednesday is now on the outside.')
+     break
+    case 'Empathy':
+     o('Help with his application.')
+     me('Did he say that?')
+     o('Margaret said that.')
+     me('And Graham?')
+     n('Oliver rings him. You get as far as folding Wales in half before he hands you the phone.')
+     say('Graham · Telephone','A paper form, please. Would you mind asking for one on Sunday?')
+     me('Of course. Anything else?')
+     say('Graham · Telephone','Tell Margaret I was a solicitor for thirty-one years. If she’s still stuck on hers, I’ll pop round.')
+     n('Oliver writes “Ask for a paper form” on the back of your copy. He gives it to you, not the printer.')
+     break
+    case 'Rhetoric':
+     o('Is that true?')
+     me('It depends what you mean by access.')
+     o('And assistance?')
+     me('Yes.')
+     n('He types it in. Then he takes his initials off the bottom of the proof.')
+     o('You’re going to do terribly well.')
+     n('You aren’t entirely sure it was a compliment.')
+     break
+    case 'Nerve':
+     o('It’s ten past eight.')
+     me('I need help.')
+     n('He dials the number under the borough crest and sets his phone down on Wales.')
+     say('Recorded voice','Thank you for calling Greyford Borough Council. Your call is important to us.')
+     n('The printer produces another twelve copies of “Help when you need it”.')
+     say('Recorded voice','Our offices are now closed.')
+     o('Shall I put that on the leaflet?')
+     n('He presses STOP. The printer finishes the job.')
+     break
+    case 'Cynicism':
+     o('I don’t know that anybody does.')
+     me('Who would know?')
+     o('Procurement, I suppose.')
+     n('He turns the leaflet over and writes “Who pays for the cover?”')
+     o('You do realise somebody might genuinely be trying to help?')
+     me('I know. It makes things considerably more complicated.')
+     n('He underlines the question mark twice.')
+     break
+    case 'Absurdity':
+     o('I’m sorry?')
+     me(state.scheduleBeforeThread?'Between ten and twelve, preferably.':'We could start with alternate Wednesdays. Ease him into it.')
+     n('Oliver looks down at the leaflet.')
+     o('That would solve the staffing problem.')
+     me('Entirely.')
+     n('He writes something in the margin.')
+     o('I’ll put it down as demand management.')
+     n('Neither of you laughs.')
+     break
+    case 'Ring':
+     n('Oliver draws a line under “Enquiries”.')
+     o('Whose number?')
+     n('You both look at the blank line. He makes it a little longer.')
+     break
+    case 'Council':
+     o('I did. They sent me the leaflet.')
+     n('He writes “Please see over” on the front and a question on the back.')
+     break
+    case 'Pass':
+     n('Oliver takes the sheet by its dry corner and slips it back into the pile.')
+     break
    }
   }
   o('I’ve got an hour before they lock up. I can get you the bit you missed if you take my place on the folding machine.')

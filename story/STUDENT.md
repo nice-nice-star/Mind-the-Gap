@@ -132,6 +132,8 @@ If the people who live here vote against it, should that settle it?
 - **Duty** · “Some decisions are too important to leave to a show of hands.”
 - **Open** · “I’d like to read the terms first.”
 
+For all other combinations, including two silences, cut to [Who unlocks the door?](STUDENT_WEEK.md#who-unlocks-the-door). The conversation with Oliver is private. A clever line on a proof never counts as a public correction. Keep his folding offer independent of the answer.
+
 Only Local → Duty or Duty → Local qualifies here. Both statements concern the same proposal and the same electorate. Preserve speaker, channel, day, subject, exact text and any qualification. A question, a private thought, a factual correction or a different subject cannot trigger the exchange. Check both directions. Never treat a missing answer as support.
 
 **VIOLET · public thread**  
