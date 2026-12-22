@@ -213,7 +213,24 @@ On Thursday at 20.10 the student can [check Oliver’s leaflet](story/STUDENT_WE
 | Absurdity 2 | Oliver calls it demand management. Only quote the exact hours with E2. |
 | Ring / Council / Pass | Leave a blank contact line, send the question back or return the sheet. Always available. |
 
-Keep `proof4` in the private history. It grants no evidence, endorsement, motion or CIVIC concern. The draft is distinct from Violet’s swallow handbill. The new scene ends at the folding offer. Planned later beats include the student’s seventeen seconds, CIVIC’s paraphrases and the selective quotation “I was extremely satisfied.” None is triggered by a private remark alone.
+Keep `proof4` in the private history. It grants no evidence, endorsement, motion or CIVIC concern. The draft is distinct from Violet’s swallow handbill. The new scene ends at the folding offer. Only the public hearing supplies lines for subsequent press and CIVIC treatment.
+
+### P1.2 · The record, please
+
+[Student hearing script](story/STUDENT_WEEK.md#the-record-please) · [Speaking order](story/TIMELINE.md#sunday-blocking)
+
+Choose a witness, one opening, one recommendation and one last line. No roll. A skill needs 2 points. Any student can ask for separate wording or pass. Curiosity and self-awareness affect the supporting sentence. Preserve the three ordinary closing quotations. Oliver can repeat the correction or distance himself from the wording only when invited.
+
+| Skill | Gate and feedback |
+|---|---|
+| Reason | E2 in hand. The clerk separates opening times from guaranteed staffed help. |
+| Empathy | With Thursday’s request, collect Graham’s form. Otherwise move the forms within public reach. |
+| Rhetoric | The chair repeats the scope of the vote. No additional ballot. |
+| Cynicism | E3 in hand. Name the department compiling the pack. Only an attached comparison with E2 permits scrutiny. |
+| Absurdity | The praise refers to blank space. Friday’s actual response and its tally stand. |
+| Nerve | At 17 seconds, choose silence instead of another last line. The final spoken words are “I am.” |
+
+The clock waits for reading and choices. Only the silence runs in real time. Pause in dialogs or a hidden tab. Save whole seconds remaining. Skipping and waiting reach the same microphone cut. Older saves after witness selection keep the old hearing. The extended CIVIC summaries and selective publicity quotation remain planned for P1.3.
 
 ### Skills and dialogue checks
 
@@ -221,14 +238,14 @@ Start each skill at 1. Distribute four extra points, maximum 3 per skill. Offer 
 
 | Skill | What it lets the player do | Example at the hearing |
 |---|---|---|
-| Reason | Compare claims with dates and figures | “Is that two hours a day, or the same two hours every week?” |
-| Empathy | Notice discomfort and negotiate permission | “Would you like me to leave your name out?” |
-| Rhetoric | Reframe a motion without changing its substance | “Could we vote on the opening hours separately?” |
-| Nerve | Hold the floor under pressure | “I've still got twenty seconds, Chair.” |
-| Cynicism | Read incentives behind careful wording | “Who gets paid when a review is marked complete?” |
-| Absurdity | Expose a contradiction by taking it literally | “Could we book the centre for a meeting about when it's open?” |
+| Reason | Compare claims with dates and figures | “Would you put the opening hours and the staffed hours on separate lines?” |
+| Empathy | Notice discomfort and negotiate permission | “If somebody wants a paper form, where do they go?” |
+| Rhetoric | Reframe a motion without changing its substance | “You’ve asked us about two uses of the building and given us one box.” |
+| Nerve | Hold the floor under pressure | “I’ve got seventeen seconds left.” |
+| Cynicism | Read incentives behind careful wording | “Who decided which declarations of interest went into our pack?” |
+| Absurdity | Expose a contradiction by taking it literally | “With the space on the back of the form.” |
 
-A failed attempt changes the scene. The chair may read the schedule aloud to correct the player, revealing the figure while costing them the chance to call a witness. Essential facts always have a non-skill route.
+In the current hearing, hide unmet checks. Witness selection comes first and cannot be revoked by an opening. Essential facts always have a non-skill route.
 
 ### Political profile
 

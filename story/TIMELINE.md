@@ -40,10 +40,12 @@ All times are Greyford local time. A visit occupies one afternoon slot. Calls, t
 | Fri 09.10 / 12.30 | All three drawings shown. Only Greyford Connect goes to consultation. Public booking slips at adjournment | V5.VISIT → V5.MINUTES at college only | D5.VISIT → D5.MINUTES or signatures | Play the scope exchange at 09.25. The spoken clarification always occurs. The public slips are available to either protagonist |
 | Fri 16.00 / 21.00 | Survey, delivery desk, draft recommendation | V5.FORM then V5.SLOT if eligible | D5.FORM then D5.SLOT if eligible | Count only submitted forms. The clerk turns the stack over if the lead asks for handwritten answers to count |
 | Sat 10.16 / 14.00 / 22.40 | Placards appear live at the gathering or on a clip at the register. Prepare statement | Dad's call → V6.VISIT → V6.PLEDGE → V6.PRESS if eligible | D6.VISIT → D6.PLEDGE → D6.PRESS if eligible | Dad's explanation of the chair is private. Each lead can spend one favour |
-| Sun 09.35 / 11.00 | Stop removed. Hearing, two separate speaking turns | V7.WITNESS → V7.MOTION → V7.QUOTE | D7.WITNESS → D7.MOTION → D7.QUOTE | Witnesses speak outside the timed minutes. Only the active lead tables a motion. The chair rules after both speakers. Interim use has no ballot |
+| Sun 09.35 / 11.00 | Stop removed. Hearing, two separate speaking turns | V7.WITNESS → V7.MOTION → V7.QUOTE | D7.WITNESS → opening7 → D7.MOTION → D7.QUOTE | Witnesses speak outside the timed minutes. Only the active lead tables a motion. The chair rules after both speakers. Interim use has no ballot |
 | Three months later | Apply the three-month cards in PLANS.md | Practical insert, archive, one message, report, bird | Postcard, one message and student assessment | Do not reveal Violet's thoughts or her private correspondence in II |
 
 ### Sunday blocking
+
+Route II uses 60 seconds for the opening, 42 for the motion and 24 for the reply. Nerve 2 adds an interruption at 17. Ordinary last lines still land at 10. Only the deliberate silence runs in real time, from 17 to the cut at zero. All choices wait indefinitely. Preserve the speaking order and keep the witness outside both minutes.
 
 In I, the student sits in row two for Violet's minute, then gives a short account of the consultation if called. In II, Violet speaks from the lectern while the player is seated. If the student obtained the first slot, they return to row two before her turn. Otherwise they rise afterwards. A first slot changes order, never voting rights. If Violet is called as a witness, take her factual answer separately.
 

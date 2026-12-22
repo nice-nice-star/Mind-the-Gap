@@ -183,6 +183,10 @@ Question always offers “Who decided that?” Skip makes no public entry. A dai
 
 Evaluate once at Sunday close. A Question or Skip breaks both streaks. Restore the seven response slots with the save. Never combine days from separate timelines.
 
+## Sunday · The hearing
+
+[The record, please](STUDENT_WEEK.md#the-record-please) keeps the opening, the motion and the closing quotation independent. Use the actual Thursday proof for callbacks, including permission to collect a form. A public reversal carries no such permission. The student may still ask for a public supply of forms. Use “I am.” as the last spoken quotation when the student holds the floor. Keep the satisfaction joke attached to the opening and preserve its full context in History.
+
 ## Sunday · Second row
 
 *When Violet steps to the microphone, use this thought only if the diary contains admiration on Monday, alarm on Wednesday and renewed agreement on Friday. Allow those reactions as optional diary captions after D1.VISIT at the shelter, D3.IMAGE and D5.FORM. Do not infer them from proximity.*

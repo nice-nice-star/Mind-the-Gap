@@ -1,12 +1,14 @@
 <script setup>
+import {computed} from 'vue'
 import flyer from '../art/swallow.png?inline'
 import {endings} from './sunday'
-defineProps({beat:Object,run:Object,last:Object,record:Object})
+const props=defineProps({beat:Object,run:Object,last:Object,record:Object})
+const seconds=computed(()=>props.beat.hold?props.run.silenceLeft:props.beat.seconds)
 </script>
 <template>
- <div v-if="beat.seconds!==undefined" class="timer7" :class="{amber:beat.seconds<=10,off:!beat.seconds}">
-  <i></i>{{beat.place==='Second row'?'Violet':run.violet?'Violet':'Your turn'}} &nbsp; {{beat.seconds===60?'01:00':'00:'+String(beat.seconds).padStart(2,'0')}}
-  <div :style="{width:beat.seconds/60*100+'%'}"></div>
+ <div v-if="seconds!==undefined" class="timer7" :class="{amber:seconds<=10,off:!seconds}">
+  <i></i>{{beat.place==='Second row'?'Violet':run.violet?'Violet':'Your turn'}} &nbsp; {{seconds===60?'01:00':'00:'+String(seconds).padStart(2,'0')}}
+  <div :style="{width:seconds/60*100+'%'}"></div>
  </div>
  <div v-if="beat.panel==='paper'" class="paper7">
   <div>Greyford Gazette</div><small>Three months later &nbsp; · &nbsp; Borough edition</small>

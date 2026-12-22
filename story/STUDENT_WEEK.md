@@ -599,6 +599,10 @@ Put a name to the figures, just for me, and I'll run your last line in full. Oth
 - **“Violet, will you read out the Thursday dates?”** → **VIOLET** “Twelve Thursdays. The next one’s got ‘cancelled’ next to it. I’ve left that one out.” *If trust below zero:* “I'll read what's on the sheet. You can do your own summing up.”
 - **“Yusuf, could you tell them when the van comes?”** → **YUSUF** “Eight fifteen, except when you send someone to count it. Then it's early.” *If Bay, he gives the reference.*
 - **“Oliver, will you tell us what you can guarantee?”** → *E2:* **OLIVER** “Two hours of staffed help. Wednesday, ten till twelve.” *Without E2:* “I can guarantee I asked.” *His answer does not create E2.*
+
+*With Thursday’s Reason proof and E2, replace Oliver’s answer.* Oliver unfolds Thursday’s leaflet. Wednesday is on the outside. **OLIVER** “Staffed help guaranteed on Wednesdays, ten till twelve. The building’s open five days. Those are two different promises.”
+
+*With Thursday’s Rhetoric proof, preface the usual answer.* **OLIVER** “I can answer for the hours. You’ll have to ask the author about the wording.”
 - **“I'll speak for myself.”** → The clerk looks at the empty microphone beside you. “In that case, don't lean on that one. It goes straight to the hearing loop.”
 
 #### Violet's minute · once, in the assigned order
@@ -623,7 +627,113 @@ Well, if you find one, there's twelve Thursdays on there I'd like you to price u
 **CHAIR**  
 Today’s recommendation concerns the permanent project. Interim accommodation would require a separate decision. No such decision is on today’s agenda.
 
-*Read any submitted rider verbatim. Skip a private draft. If read, the chair asks, “Does that change your recommendation?” Show Files comparison before confirmation. Optional preface, eligible for Independent Thinker at the stated threshold:* “The brochure gives us a building. The tender reply gives us no date. Can we take the centre and the intervening use separately?”
+*Read any submitted rider verbatim. Skip a private draft. If read, the chair asks, “Does that change your recommendation?” Show Files comparison before confirmation. The opening does not spend the motion.*
+
+#### The record, please
+
+*01:00 · One opening. Always offer Separate and Pass. Each skill requires 2 points. Use the papers already held. The student’s private notes stay out of the minutes.*
+
+**Separate · STUDENT** “Could the minutes say which use of the building we’re voting on?”
+
+*Self-awareness ≥ 2 with a Thursday statement* “I gave my answer about the permanent centre. That’s as far as it goes.” *Otherwise, Curiosity ≥ 2* “The brochure shows the centre. The tender reply gives no date for handing it over.”
+
+**CLERK** “Permanent centre only. I’ll put it in the heading.”
+
+**Pass** “Go straight to the recommendation.”
+
+**Reason · E2 required**
+
+**STUDENT** “Would you put the opening hours and the staffed hours on separate lines?”
+
+*If you corrected the leaflet and Oliver is not your witness, turn the fold towards the clerk.*
+
+**CLERK** “Monday to Friday. And below that, Wednesday, ten till twelve.”
+
+**CHAIR** “So help will be available throughout the week.”
+
+**STUDENT** “The building will. I’m sure the building will be excellent.”
+
+*The clerk stops typing.*
+
+**CLERK** “Shall I leave the two lines in?”
+
+**CHAIR** “If you feel you must.”
+
+*She puts a little more space between them.*
+
+**Empathy · With Graham’s request on Thursday**
+
+**STUDENT** “Graham asked me to collect a paper form. Could I have one, please?”
+
+**CHAIR** “So you’re speaking on behalf of Graham?”
+
+**STUDENT** “Only as far as the stationery’s concerned.”
+
+*The clerk reaches under the desk and hands you a form.*
+
+**CLERK** “Would he like a hand with it?”
+
+**STUDENT** “I’ll ask him.”
+
+**Empathy · Without his request**
+
+**STUDENT** “If somebody wants a paper form, where do they go?”
+
+**CLERK** “There’s a request form on the website.”
+
+*You wait. The clerk looks at the stack by her elbow.*
+
+**CLERK** “Or here, I suppose.”
+
+*She moves the stack to the public side of the desk.*
+
+**Rhetoric**
+
+**STUDENT** “You’ve asked us about two uses of the building and given us one box.”
+
+**CHAIR** “Both form part of a single strategic vision.”
+
+**STUDENT** “Then I should be delighted to support half the vision.”
+
+**CHAIR** “Which half?”
+
+**STUDENT** “Precisely.”
+
+*The chair takes off his spectacles.*
+
+**CHAIR** “For the avoidance of doubt, today’s vote concerns the permanent centre alone.”
+
+**Cynicism · E3 required**
+
+**STUDENT** “Who decided which declarations of interest went into our pack?”
+
+*With Thursday’s Cynicism proof, remember Oliver’s twice-underlined question mark.*
+
+**CLERK** “Democratic Services compiled the pack.”
+
+**STUDENT** “Would you put their name next to the missing page?”
+
+**CHAIR** “It’s rather difficult to annotate a page that isn’t there.”
+
+**STUDENT** “You could put it in the minutes.”
+
+*The clerk types “Democratic Services”. Nobody offers to spell it for her.*
+
+**Absurdity**
+
+**STUDENT** “I was extremely satisfied.”
+
+*Oliver turns towards you. With Thursday’s Absurdity proof he writes “demand management” in the margin of his agenda. He still doesn’t laugh.*
+
+**CHAIR** “With the proposal?”
+
+**STUDENT** “With the space on the back of the form.”
+
+**CLERK** “That wasn’t one of the options.”
+
+**STUDENT** “No. That’s what I liked about it.”
+
+*If Reverse, the clerk turns over your return and finds your objection under “Other”. Otherwise she turns a spare form over. For a moment the whole committee is looking at a blank page.*
 
 ### D7.MOTION · What do you ask the chair to do?
 
@@ -633,7 +743,31 @@ Today’s recommendation concerns the permanent project. Interim accommodation w
 - **B · E1 and signatures · “Here are the bookings and signatures. Please consider the cost of moving the people who already use the place.”** → **CHAIR** “The buyer will retain the frontage.” **STUDENT** “Can we put a table and twelve chairs on it?”
 - **C · E2 and E3 compared · “The schedule names your adviser. The register records a payment. Why was the declaration missing when we were asked to choose?”** → **CHAIR** “Are you asking us to find against the adviser?” **STUDENT** “I'm asking you to pause the award and have somebody check the pack.” *Attach both public pages. Never identify the private tip.*
 
-### D7.QUOTE · Ten seconds left
+### D7.QUOTE · The last line
+
+*With Nerve ≥ 2, the chair interrupts at 00:17.* **CHAIR** “I think we’ve understood the substance of your—”
+
+*Fourth option · Nerve only. Choosing it replaces the ordinary closing line.*
+
+**STUDENT** “I’ve got seventeen seconds left.”
+
+**CHAIR** “I’m quite aware of that.”
+
+**STUDENT** “Good.”
+
+*The chair’s hand is still on the switch. With Thursday’s Nerve proof instead remember the recorded voice. Today the chair is waiting for you.*
+
+**CHAIR** “Would you care to use them?”
+
+**STUDENT** “I am.”
+
+*Somewhere behind you, a chair creaks. The chair takes his hand off the switch. Hold the room for seventeen seconds. No prompt requires an answer. Skip silence cuts straight to the same result.*
+
+*The light goes red of its own accord. For once, nobody speaks for you.*
+
+*Use “I am.” for the last spoken line. Official record: “Participant utilised the full allocation of speaking time.”*
+
+**Ordinary endings · Always available. Deliver at 00:10.**
 
 - **“If you print my answer, could you print the question above it?”** → *Question.* The clerk draws an arrow from page nine to page two.
 - **“I agreed to speak. I didn't agree to speak for everybody.”** → *Voice.* Oliver puts a line through “unanimous”. *If Delegate,* he turns the page so you can check it.

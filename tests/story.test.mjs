@@ -376,8 +376,8 @@ test('Friday · financial background, receipt and document release times',()=>{
 })
 
 import {saturdayState} from '../src/saturday.ts'
-function daySix(vi,picks){
- const {s,lines:before}=dayFive(vi,picks)
+function daySix(vi,picks,points){
+ const {s,lines:before}=dayFive(vi,picks,points)
  const civic=file(s)
  s.choices.chapter='Saturday'
  for(let i=0;i<10;i++){
@@ -450,8 +450,8 @@ test('Saturday · shared exchange, clippings and missing tasks on both itinerari
 })
 
 import {sundayState} from '../src/sunday.ts'
-function daySeven(vi,picks={},attach=true){
- const {s,lines:before}=daySix(vi,picks)
+function daySeven(vi,picks={},attach=true,points){
+ const {s,lines:before}=daySix(vi,picks,points)
  s.choices.chapter='Sunday'
  for(let i=0;i<10;i++){
   const lines=script(s),b=lines.at(-1)
@@ -621,4 +621,49 @@ test('Print room · no borrowing a later annex or moving a legacy save',()=>{
  old.at=script(old).length-1
  assert.equal(script(JSON.parse(JSON.stringify(old)))[old.at].who,'End of Sunday')
  assert.deepEqual(script(old).find(b=>b.key==='D7.MOTION'),script(sunday).find(b=>b.key==='D7.MOTION'))
+})
+
+test('Sunday · private proof, public opening and evidence remain separate',()=>{
+ const common={'D4.VISIT':'Hall','D6.VISIT':'Register','D7.WITNESS':'Oliver','D7.MOTION':'A',thread4:'Pass'}
+ const check={Reason:'two different promises',Empathy:'stationery',Rhetoric:'Which half?',Cynicism:'Democratic Services',Absurdity:'space on the back'}
+ for(const [opening7,fragment] of Object.entries(check)){
+  const wit=['Rhetoric','Cynicism','Absurdity'].includes(opening7)
+  const {lines,state}=daySeven(false,{...common,opening7,proof4:opening7},false,wit?presets['Local wit']:presets.Reporter)
+  const options=key=>lines.find(b=>b.key===key).options.map(o=>o[0])
+  assert.deepEqual(options('opening7'),wit?['Separate','Pass','Rhetoric','Cynicism','Absurdity']:['Separate','Pass','Reason','Empathy'])
+  assert.equal(options('D7.QUOTE').includes('Nerve'),!wit)
+  assert(!options('D7.MOTION').includes('C'))
+  assert(lines.some(b=>b.text.includes(fragment)))
+  assert(!lines.some(b=>b.text.includes('solicitor')))
+  assert.equal(state.outcome,'A')
+ }
+ const {lines}=daySeven(false,{...common,proof4:'Pass',opening7:'Empathy'})
+ assert(lines.some(b=>b.text.includes('public side')))
+ assert(!lines.some(b=>b.text.includes('Graham asked')))
+})
+test('Sunday · no documents, no evidence shortcuts, reversal still gets a hearing',()=>{
+ const picks={thread2:'Duty',thread4:'Local',challenge:'Admit','D2.SOURCE':'Public','D3.ACCESS':'Refused',review3:'Unfiled','D4.VISIT':'Shop','D4.LEAD':'Rest','D5.VISIT':'College','D5.MINUTES':'Room','D6.VISIT':'Gathering',opening7:'Pass'}
+ const {lines}=daySeven(false,picks,false,[2,1,2,2,2,1])
+ assert.deepEqual(lines.find(b=>b.key==='opening7').options.map(o=>o[0]),['Separate','Pass','Rhetoric'])
+ assert(!lines.find(b=>b.key==='D7.MOTION').options.some(o=>o[0]==='C'))
+})
+test('Sunday · the seventeen seconds belong to the student alone',()=>{
+ for(const motion of ['A','B','C']){
+  const picks={'D4.VISIT':'Hall','D5.VISIT':'Signatures','D6.VISIT':'Register','D7.MOTION':motion,'D7.QUOTE':'Nerve',opening7:'Pass'}
+  const {lines,state,s}=daySeven(false,picks)
+  assert.equal(state.line,'I am.')
+  assert.equal(state.outcome,motion)
+  assert.equal(lines.filter(b=>b.hold).length,1)
+  const i=lines.findIndex(b=>b.hold)
+  assert.equal(lines[i-1].text,state.line)
+  assert.equal(lines[i].seconds,17)
+  assert.equal(lines[i+1].seconds,0)
+  assert.equal(lines.filter(b=>b.text.includes('When you say the room')).length,1)
+  const old=structuredClone(s)
+  delete old.hearingSkills
+  old.choices['D7.QUOTE']='Voice'
+  assert(!script(old).some(b=>b.hold||b.seconds===17))
+  assert.equal(script(old).at(-1).who,'End of Sunday')
+ }
+ assert(!daySeven(true).lines.some(b=>b.hold||b.seconds===17))
 })

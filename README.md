@@ -78,6 +78,7 @@ Select **Sunday · Lessons Have Been Learned** at Saturday’s close. A manual s
 
 - At 09.35 the shelter has gone. At 11.00 choose a witness or speak alone. Friday’s first slot changes the speaking order. A witness gives evidence outside the minute. The Student can invite Violet to hear what she says after the microphone cuts out.
 - The clock follows the script. Reading, opening Files and considering a choice never cost seconds. The hearing concerns the permanent project. Returned riders are read aloud. An opening statement about interim use does not select the motion.
+- **The record, please** gives the Student skill replies at 2 points. Reason needs E2 and Cynicism needs E3. With Nerve 2, choose “I’ve got seventeen seconds left.” to hold the floor. Only this silence counts down in real time. Open a dialog to pause, or choose **Skip silence** to reach the same ending. Older saves past witness selection retain the original hearing.
 - At **One recommendation**, inspect the requirements and attach the service schedule and register if available. Cancel the confirmation to keep editing. Confirming closes the evidence record. Where offered, abstention or an unsupported objection leaves the draft in force. The final quotation is a separate decision.
 - The Student’s last Echo question is available from witness selection. A seven-day run of support or opposition earns a closing line. A question or skip breaks the run. Replies from different saves never combine.
 - Three months later, the Gazette reports the outcome. The club, archive, delivery arrangements and one private message reflect earlier choices. CIVIC compares the first and last statements with the official record. Continue through the last shot to reach **End of Sunday**.
@@ -109,6 +110,8 @@ Vue 3 renders the current beat from src/story.ts and the daily scripts src/tuesd
 For an optional browser smoke test, make Playwright available to Node and point CHROME_BIN at a local Chrome executable if it is not installed at /usr/bin/google-chrome. Run `node tests/browser.cjs` after building. The test uses an isolated context and writes screenshots to /tmp. Set ROUTE=student or ROUTE=violet for shorter runs.
 
 Run `node --experimental-strip-types tests/print-room.cjs` with Playwright to check the narrow-screen skill menu, keyboard selection, private history boundary and autosave positions before and after P1.1.
+
+Run `node --experimental-strip-types tests/hearing.cjs` with Playwright for the student’s timed silence, pause, reload and skip.
 
 Run `node --experimental-strip-types tests/sunday.cjs` with the same Playwright setup to exercise Sunday separately. The test creates Saturday autosaves in a temporary browser profile, visits each ending, reloads the final report and checks the two-account unlock.
 

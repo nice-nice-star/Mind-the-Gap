@@ -19,6 +19,7 @@ const quotes:Record<string,[string,string]>={
  Chair:['Before you move that chair, ask Graham what he wants it for.','A request for furniture has been referred to Estates.'],
  Question:['If you print my answer, could you print the question above it?','Requested additional examination material.'],
  Voice:['I agreed to speak. I didn’t agree to speak for everybody.','Representation declined following attendance.'],
+ Nerve:['I am.','Participant utilised the full allocation of speaking time.'],
  Date:['Put the date of the next meeting in before you send it out.','Available for further meetings.']
 }
 export function sundayState(s:Run){
@@ -31,6 +32,9 @@ export function sundayState(s:Run){
 export function sunday(s:Run,lines:Beat[],pause:object,record:ReturnType<typeof file>){
  const vi=s.violet,c=s.choices,k=vi?'V7.':'D7.',d=sundayState(s)
  const tue=tuesdayState(s),wed=wednesdayState(s),thu=thursdayState(s),fri=fridayState(s),sat=saturdayState(s)
+ const enhanced=!vi&&s.hearingSkills
+ const [reason,empathy,rhetoric,nerve,cynicism,absurdity]=s.points
+ const hold=enhanced&&nerve>=2
  let art='stop7',time='09.35',place='Greyford Quay',seconds:number|undefined
  function say(who:string,text:string){
   lines.push({day:7,place,time,art,seconds,who,text})
@@ -62,7 +66,15 @@ export function sunday(s:Run,lines:Beat[],pause:object,record:ReturnType<typeof 
    say('Yusuf',vi?'I can tell you about our van. You’ll have to ask the others about theirs.':'Eight fifteen, except when you send someone to count it. Then it’s early.')
    if(fri.bay)n(fri.earlyBay||!vi?'Yusuf reads the exemption reference into the record.':'Yusuf gives Friday’s submission date.')
    break
-  case 'Oliver':say('Oliver',sat.schedule?'Two hours of staffed help. Wednesday, ten till twelve.':vi?'I’ve asked for a guarantee in writing.':'I can guarantee I asked.');break
+  case 'Oliver':
+   if(enhanced&&thu.proof==='Reason'&&sat.schedule){
+    n('Oliver unfolds Thursday’s leaflet. Wednesday is on the outside.')
+    say('Oliver','Staffed help guaranteed on Wednesdays, ten till twelve. The building’s open five days. Those are two different promises.')
+   }else{
+    if(enhanced&&thu.proof==='Rhetoric')say('Oliver','I can answer for the hours. You’ll have to ask the author about the wording.')
+    say('Oliver',sat.schedule?'Two hours of staffed help. Wednesday, ten till twelve.':vi?'I’ve asked for a guarantee in writing.':'I can guarantee I asked.')
+   }
+   break
   case 'Treasurer':n('She takes the seat beside me. Nobody asks her about the scan.');say('Treasurer','I’ll read the Thursdays. You do the bank holidays.');break
   case 'Violet':v(sat.violetTrust<0?'I’ll read what’s on the sheet. You can do your own summing up.':'Twelve Thursdays. The next one’s got “cancelled” next to it. I’ve left that one out.');break
   default:if(vi)n('The clerk moves the spare microphone three inches away. It takes both hands.')
@@ -98,6 +110,72 @@ export function sunday(s:Run,lines:Beat[],pause:object,record:ReturnType<typeof 
   ['Site','I don’t want the Crown used for accommodation. I want the council to find another site and tell us what it will cost.'],
   ['Consider','If it’s warm, safe and people have a say in where they go, I’d consider it. Ask us that question separately.'],
   ['Survey','I can’t tell you whether the site’s suitable. You haven’t given us the survey.'],['Pass','Go straight to the recommendation.']])
+ else if(enhanced){
+  const openings:[string,string][]=[
+   ['Separate','Could the minutes say which use of the building we’re voting on?'],
+   ['Pass','Go straight to the recommendation.']]
+  if(reason>=2&&sat.schedule)openings.push(['Reason','Would you put the opening hours and the staffed hours on separate lines?'])
+  if(empathy>=2)openings.push(['Empathy',thu.proof==='Empathy'?'Graham asked me to collect a paper form. Could I have one, please?':'If somebody wants a paper form, where do they go?'])
+  if(rhetoric>=2)openings.push(['Rhetoric','You’ve asked us about two uses of the building and given us one box.'])
+  if(cynicism>=2&&sat.declaration)openings.push(['Cynicism','Who decided which declarations of interest went into our pack?'])
+  if(absurdity>=2)openings.push(['Absurdity','I was extremely satisfied.'])
+  ask('opening7','Before the recommendation',openings)
+  switch(c.opening7){
+   case 'Separate':
+    if(thu.selfAwareness>=2&&thu.statement)say(s.name,'I gave my answer about the permanent centre. That’s as far as it goes.')
+    else if(sat.curiosity>=2)say(s.name,'The brochure shows the centre. The tender reply gives no date for handing it over.')
+    clerk('Permanent centre only. I’ll put it in the heading.')
+    break
+   case 'Reason':
+    if(thu.proof==='Reason'&&d.witness!=='Oliver')n('You turn the fold of Thursday’s leaflet towards the clerk.')
+    clerk('Monday to Friday. And below that, Wednesday, ten till twelve.')
+    chair('So help will be available throughout the week.')
+    say(s.name,'The building will. I’m sure the building will be excellent.')
+    n('The clerk stops typing.')
+    clerk('Shall I leave the two lines in?')
+    chair('If you feel you must.')
+    n('She puts a little more space between them.')
+    break
+   case 'Empathy':
+    if(thu.proof==='Empathy'){
+     chair('So you’re speaking on behalf of Graham?')
+     say(s.name,'Only as far as the stationery’s concerned.')
+     n('The clerk reaches under the desk and hands you a form.')
+     clerk('Would he like a hand with it?')
+     say(s.name,'I’ll ask him.')
+    }else{
+     clerk('There’s a request form on the website.')
+     n('You wait. The clerk looks at the stack by her elbow.')
+     clerk('Or here, I suppose.')
+     n('She moves the stack to the public side of the desk.')
+    }
+    break
+   case 'Rhetoric':
+    chair('Both form part of a single strategic vision.')
+    say(s.name,'Then I should be delighted to support half the vision.')
+    chair('Which half?')
+    say(s.name,'Precisely.')
+    n('The chair takes off his spectacles.')
+    chair('For the avoidance of doubt, today’s vote concerns the permanent centre alone.')
+    break
+   case 'Cynicism':
+    if(thu.proof==='Cynicism')n('On the back of Thursday’s leaflet Oliver has underlined a question mark twice. You start with the paperwork.')
+    clerk('Democratic Services compiled the pack.')
+    say(s.name,'Would you put their name next to the missing page?')
+    chair('It’s rather difficult to annotate a page that isn’t there.')
+    say(s.name,'You could put it in the minutes.')
+    n('The clerk types “Democratic Services”. Nobody offers to spell it for her.')
+    break
+   case 'Absurdity':
+    n(thu.proof==='Absurdity'?'Oliver writes “demand management” in the margin of his agenda. He still doesn’t laugh.':'Oliver turns towards you.')
+    chair('With the proposal?')
+    say(s.name,'With the space on the back of the form.')
+    clerk('That wasn’t one of the options.')
+    say(s.name,'No. That’s what I liked about it.')
+    n(fri.reverse?'The clerk turns your return over. There, under “Other”, is your objection.':'The clerk turns a spare form over. For a moment the whole committee is looking at a blank page.')
+    break
+  }
+ }
  else if(sat.curiosity>=2||thu.selfAwareness>=2){
   ask('opening7','Before the recommendation',[
    ['Separate','The brochure gives us a building. The tender reply gives us no date. Can we take the centre and the intervening use separately?'],['Pass','Go straight to the recommendation.']])
@@ -131,10 +209,24 @@ export function sunday(s:Run,lines:Beat[],pause:object,record:ReturnType<typeof 
    chair(vi?'Are you alleging an offence?':'Are you asking us to find against the adviser?')
    say(vi?'Violet':s.name,vi?'I’m asking for the missing page.':'I’m asking you to pause the award and have somebody check the pack.')
  }
- seconds=10
+ if(hold){
+  seconds=17
+  chair('I think we’ve understood the substance of your—')
+ }else seconds=10
  if(vi)n('The amber light comes on. I look past the microphone to the empty chair by the door.')
- ask(k+'QUOTE','What goes in the last line?',(vi?['Own','Bird','Chair']:['Question','Voice','Date']).map(id=>[id,quotes[id][0]]),'Ten seconds left')
+ const closing:[string,string][]=(vi?['Own','Bird','Chair']:['Question','Voice','Date']).map(id=>[id,quotes[id][0]])
+ if(hold)closing.push(['Nerve','I’ve got seventeen seconds left.'])
+ ask(k+'QUOTE','What goes in the last line?',closing,hold?'Seventeen seconds left':'Ten seconds left')
+ if(d.quote!=='Nerve')seconds=10
  switch(d.quote){
+  case 'Nerve':
+   chair('I’m quite aware of that.')
+   say(s.name,'Good.')
+   n(thu.proof==='Nerve'?'On Thursday you waited for a recorded voice to finish. Today the chair is waiting for you.':'The chair’s hand is still on the switch.')
+   chair('Would you care to use them?')
+   say(s.name,quotes.Nerve[0])
+   lines.push({day:7,place,time,art,seconds,hold:true,who:'At the lectern',text:'Somewhere behind you, a chair creaks. The chair takes his hand off the switch.'})
+   break
   case 'Own':n(wed.response==='Deferred'?'I wait until she’s finished typing “preliminary”.':'The clerk starts a new line.');break
   case 'Chair':n('Someone at the door reaches for the chair, then stops.');break
   case 'Bird':n('I hold the flyer up by its corners with the number folded in.'+(c['V1.WING']==='Shown'?' The student in the second row turns their hand over.':''));break
@@ -144,7 +236,7 @@ export function sunday(s:Run,lines:Beat[],pause:object,record:ReturnType<typeof 
  }
  art='cut7';seconds=0
  if(vi){say('Violet · unamplified','Can I have my original back?');n('The clerk slides it across. A staple has gone straight through the sky.')}
- else n('The light goes red. The clerk takes the microphone.')
+ else n(d.quote==='Nerve'?'The light goes red of its own accord. For once, nobody speaks for you.':'The light goes red. The clerk takes the microphone.')
  seconds=undefined
  if(!vi&&sat.first)secondRow()
  art='chamber7';place='Council chamber'

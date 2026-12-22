@@ -114,6 +114,10 @@ onMounted(async()=>{
  await Promise.all(slots.value.map(async(_,i)=>{let s=await read('slot'+i);if(valid(s)){
   // Saves use beat indices. Only opt older runs in before the scripts diverge.
   if(!s.choices.thread4)s.printRoom=true
+  if(!s.choices['D7.WITNESS']&&!s.hearingSkills){
+   s.hearingSkills=true
+   s.silenceLeft=17
+  }
   slots.value[i]=s
  }}))
  const saved=await read('completion7')||{}
@@ -152,6 +156,18 @@ function load(s){
  if(playing.value||slots.value[0]&&s!==slots.value[0]){open('Load game');confirm('Load this record and replace your current autosave?',fn)}
  else fn()
 }
+// Reading and choosing never consume speaking time. Only the deliberate pause runs.
+const hidden=ref(document.hidden)
+document.addEventListener('visibilitychange',()=>{hidden.value=document.hidden})
+const holding=computed(()=>playing.value&&beat.value.hold)
+watch(()=>holding.value&&!modal.value&&!hidden.value&&run.value.silenceLeft,(seconds,_,cleanup)=>{
+ if(!seconds)return
+ const id=setTimeout(()=>{
+  if(seconds===1)answer()
+  else{run.value.silenceLeft--;save()}
+ },1000)
+ cleanup(()=>clearTimeout(id))
+})
 function answer(code,confirmed=false){
  const b=beat.value
  if(!playing.value||done.value||modal.value)return
@@ -169,7 +185,7 @@ function answer(code,confirmed=false){
  }
  if(!['evening','echo2','echo3','echo4','echo5','echo6','echo7'].includes(b.key))run.value.at++
  if(sun.value&&done.value)complete()
- ping(beat.value.record?'civic':'step')
+ if(!beat.value.hold&&!b.hold)ping(beat.value.record?'civic':'step')
  save()
  nextTick(()=>{const box=document.querySelector('.reading');if(box){box.scrollTop=0;box.focus({preventScroll:true})}})
 }
@@ -295,7 +311,7 @@ onMounted(()=>window.addEventListener('keydown',key))
  <div v-if="record.correction"><b>Correction</b>{{record.correction}}</div></div>
  <button class="primary" v-if="readyCompare&&!last.motion&&(firstPair||beat.who==='Files'||done||voting)" @click="inspectEvidence">{{sixth.compared?'Review attached pages':'Compare E2 and E3'}}</button>
  <div v-if="beat.options" class="options">
- <button v-for="([code,text,locked],j) in beat.options" :key="code" :disabled="!!locked" @click="answer(code)"><b>0{{j+1}}</b><span>{{text}} <small v-if="['challenge','proof4'].includes(beat.key)&&skills.includes(code)">{{code}} 2{{code==='Reason'?' · E2':''}}</small><small v-if="voting&&['Abstain','Object'].includes(code)">Draft passes</small><small v-if="code==='Chairs'">{{locked||'Absurdity 2'}}</small></span></button>
+ <button v-for="([code,text,locked],j) in beat.options" :key="code" :disabled="!!locked" @click="answer(code)"><b>0{{j+1}}</b><span>{{text}} <small v-if="['challenge','proof4','opening7','D7.QUOTE'].includes(beat.key)&&skills.includes(code)">{{code}} 2{{code==='Reason'?' · E2':beat.key==='opening7'&&code==='Cynicism'?' · E3':code==='Nerve'&&beat.key==='D7.QUOTE'?' · Hold the floor in silence':''}}</small><small v-if="voting&&['Abstain','Object'].includes(code)">Draft passes</small><small v-if="code==='Chairs'">{{locked||'Absurdity 2'}}</small></span></button>
  </div>
  <div v-else-if="done" class="end">
  <p v-if="!sun">{{days[day-1]}}’s account is complete.</p>
@@ -304,7 +320,7 @@ onMounted(()=>window.addEventListener('keydown',key))
  <button v-if="days[day]" class="primary" @click="nextDay">{{days[day]}} · {{titles[day]}} <Icon name="arrow"/></button>
  <button v-if="sat" @click="open('Files');startFile='hearing'">Sunday papers</button>
  <button @click="open('CIVIC')">Review CIVIC</button><button @click="open('Save game')">Save game</button><button @click="returnTitle" class="primary">Return to title <Icon name="arrow"/></button></div>
- <button v-else class="next" @click="answer()">Continue <Icon name="arrow"/></button>
+ <button v-else class="next" @click="answer()">{{beat.hold?'Skip silence':'Continue'}} <Icon name="arrow"/></button>
  </div></div>
 </section>
 
