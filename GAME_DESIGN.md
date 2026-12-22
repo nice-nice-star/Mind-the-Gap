@@ -180,7 +180,7 @@ The table budgets 24 authored decisions. The afternoon visit counts as one decis
 | 3 | D3.VISIT destination · D3.IMAGE response to the drawing · D3.ACCESS offer of early access if entrusted with a source |
 | 4 | D4.VISIT destination · D4.HOURS challenge the guarantee at the town hall · D4.ROUTE document the loading restriction on the street · D4.LEAD accept an ally's terms |
 | 5 | D5.VISIT destination · D5.MINUTES edit the minutes or request the annex with Oliver · D5.FORM response to the survey · D5.SLOT speaking offer if a confidence is at stake |
-| 6 | D6.VISIT destination · D6.PLEDGE use a favour for a missing signature, room or archive deposit · D6.PRESS accept or decline the editor's bargain if a confidence is at stake |
+| 6 | D6.VISIT destination · D6.PLEDGE use a favour for lunch delivery, directions or archive deposit · D6.PRESS accept or decline the editor's bargain if a confidence is at stake |
 | 7 | D7.WITNESS witness · D7.MOTION recommendation · D7.QUOTE final words |
 
 D2.SOURCE can establish a standing promise to keep the source's identity private. Rejecting a bargain keeps the promise active for the next offer. Day 5's pub visit secures signatures, while the gathering on Day 6 offers a second opportunity. On Day 3, Margaret offers a correction during the review even if D1.NOTE never appeared. Comparing documents in Files is free. Day 7 replaces ordinary travel with hearing preparation.
@@ -191,11 +191,13 @@ The three project drawings and the public clarification are shared reference mat
 
 | ID | Document and discovery | Alternative route | What it supports |
 |---|---|---|---|
-| E1 | **Room diary**, upstairs at the pub on Day 2 | Ask the lunch club for its booking slips on Day 5 | Regular community use. With signatures, a credible case for preservation |
-| E2 | **Service schedule**, town hall on Day 4 | Request the public annex from Oliver on Day 5, spending the minutes-editing opportunity | Only two staffed hours per week are guaranteed. Names the bidder and adviser |
-| E3 | **Declaration of interests**, public register on Day 6 | Follow Margaret's reference after filing a correction on Day 3, then collect the entry on Day 4 | Confirms the adviser's paid role. Compare with E2 to establish the omission |
+| E1 | **Room diary**, upstairs at the pub on Day 2 | Visit the college for booking slips on Day 5, giving up the petition that day | Regular community use. With signatures, a credible case for preservation |
+| E2 | **Service schedule**, town hall on Day 4 | Reserve with Oliver on Thursday night and collect on Friday instead of signatures or Room B | Only two staffed hours per week are guaranteed. Names the bidder and adviser |
+| E3 | **Declaration of interests**, public register on Day 6 | With early E2 and a filed correction, reserve E3 on Thursday and collect it on Friday instead of booking Room B | Confirms the adviser's paid role. Compare with E2 to establish the omission |
 
-A document has a short plain-English summary, a dated facsimile, a highlighted relevant line and a source. Mark private testimony separately. Never require a reader to decipher a texture. If a route closes, explain the missed opportunity before committing time.
+A document has a short plain-English summary, a dated facsimile, player-selected highlights in the comparison and a source. Mark private testimony separately. Never require a reader to decipher a texture. If a route closes, explain the missed opportunity before committing time.
+
+Keeping all three promises leaves one itinerary with every motion available. Collect the diary on Tuesday, read E2 at the town hall, gather signatures on Friday and visit the register on Saturday. This sacrifices the shop visit, the delivery exemption, Room B, a first speaking slot and a full quotation. Keeping a promise never disqualifies a motion in itself.
 
 ## 6. Political role-playing
 

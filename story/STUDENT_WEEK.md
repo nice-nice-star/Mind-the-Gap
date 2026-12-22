@@ -254,7 +254,7 @@ I can check your figures against the originals tonight if you give me the name. 
 
 ## Thursday · The Bigger Picture
 
-*08.32 · Download E2 if Early. If Filed, collect E3 from the public register. The adviser declared paid work for North Quay Partnerships. Neither page by itself establishes an omission.*
+*08.32 · Early E2 frees the morning to reserve E3 with Margaret’s index slip. The slip alone cannot be attached. Otherwise the schedule queue runs past closing time. The register reopens on Saturday.*
 
 *12.10 · Play [Question 17 and the three 13.00 headlines](PLANS.md#thursday-1210--procurement-clarification) in full, even if Files is empty. Hold on the reply while Oliver looks for the year.*
 
@@ -446,7 +446,7 @@ You've got the same page as me.
 #### The folding machine
 
 **OLIVER**  
-I've got an hour before they lock up. I can get you the bit you missed if you take my place on the folding machine.
+I've got an hour before they lock up. I can do one errand if you take my place on the folding machine.
 
 **STUDENT**  
 Where's the machine?
@@ -454,11 +454,11 @@ Where's the machine?
 **OLIVER**  
 I was rather hoping it'd be you.
 
-- **“Go on. Leave the pile here.”** → *Fold.* Receive E2 if missing, otherwise a kerb sketch. Oliver trust +1. You miss the last bus. The skin on your thumb has acquired a neat straight line.
-- **“Go home. I'll try again tomorrow.”** → *Rest.* Retain the gap. He packs two sandwiches into a bag marked confidential.
+- **“Go on. Leave the pile here.”** → *Fold.* Reserve E2 for Friday at college if missing, otherwise a kerb sketch. Oliver trust +1. You miss the last bus. The skin on your thumb has acquired a neat straight line.
+- **“Go home. Let the deadline pass.”** → *Rest.* Retain the gap. He packs two sandwiches into a bag marked confidential.
 - **“You're both after a name for the leaflet. Count me out.”** → *Cynic.* Oliver and the petition organiser take you off their draft endorsements. Oliver trust −1. No document tonight.
 
-*Whenever E2 and E3 coexist, offer the free cross-reference below. Reoffer on Friday, Saturday and before confirming Sunday's motion.*
+*Whenever E2 and E3 coexist, let the player mark four linked entries and assess the claim. Only show the explanation after a supported inference. Reoffer on Friday, Saturday and before confirming Sunday's motion.*
 
 > **Files · Compare public copies**  
 > The service schedule names the adviser. The register names the same firm and records a payment. You check the contents page in the consultation pack. There’s a page for the adviser’s qualifications. The declaration isn’t listed.  
@@ -466,7 +466,7 @@ I was rather hoping it'd be you.
 
 ## Friday · Public Consultation
 
-*09.10 · Sun in the corridor. None in the room. A plate of custard creams lands on the dates of three drawings. Violet moves it.*
+*09.10 · Sun in the corridor. One chair by the window catches the last of it. A plate of custard creams lands on the dates of three drawings. Violet moves it.*
 
 *Pinned:* Someone asks her to sign a printout of her correction.  
 *Direct:* A man writes FOR COSTING across the back of a screenshot.  
@@ -481,7 +481,7 @@ The Library never got built. Greyford Connect is the Hub you’re asking us abou
 - *Steady wages.* “You've put somebody on the rota for Friday. What have they got to promise in writing?” He puts a ring round Wednesday.
 - *Family business.* “Is the time on the order when the van can arrive or when it has to be gone?” Yusuf asks to borrow the question.
 
-*12.30 · Adjournment. If E1 missing, collect the club's public slips at the desk. The dates establish regular use even if you've never held the flyer. Read the notice of the prospective buyer's undertaking. It protects the frontage. You look for the price of a Thursday. There isn't one.*
+*12.30 · Adjournment. If E1 is missing, the redacted slips can only be collected at college at 13.15.*
 
 ### D5.VISIT · Back by four
 
@@ -491,7 +491,8 @@ The Library never got built. Greyford Connect is the Hub you’re asking us abou
 ### D5.MINUTES · College only
 
 - **“Put a room number against Thursday lunch.”** → *Room.* Oliver gets a key marked B on a wooden spoon. “Room B, ground floor, twelve till two. They can have it as long as they don't mind the piano.”
-- **“Get the public annex. I'll do the attendance.”** → *E2.* If already held, authenticate it. By the time the last chair has been subtracted, the caretaker has gone. *Room can be recovered Saturday.*
+- **With an E3 appointment, collect the declaration.** Give up Room B. If you book the room instead, Saturday is the last chance to visit the register.
+- **With an E2 reservation, collect E2 in person.** The caretaker releases Room B to the choir. Without a reservation the alternative is checking the attendance figures.
 
 #### The delivery desk
 
@@ -573,8 +574,8 @@ I'll ask the other placard.
 **OLIVER**  
 I've got a bike, a key and twenty minutes. Give me one job. Think carefully about hills.
 
-- **If signatures missing, “I'll get the names. Can you bring the sheet?”** → *Signatures. Activist.* The last two sign by the shop. Someone lends you a hardback on municipal drainage to lean on.
-- **If Room missing, “Ask for Room B before they lock up.”** → *Room.* A picture of a wooden spoon comes back. Then the other side, with the key attached.
+- **If Room booked, post directions at the old entrance.** → *Notices.*
+- **If Room missing, take Graham his lunch next Thursday.** → *Meals.* The booking deadline has passed.
 - **If Archive missing, “Collect the twelve cleared tapes with Violet.”** → *Archive. Violet trust +1.* She checks off the catalogue numbers herself. The red dots stay with her.
 - **“Take the night off. I'll practise with the timer.”** → *Rehearsed.* You get down to fifty-eight seconds by taking out every “as I say”.
 
@@ -595,6 +596,8 @@ Put a name to the figures, just for me, and I'll run your last line in full. Oth
 *11.00 · The clerk has written your name the way you entered it on Monday. Choose the witness at check-in before either lead speaks. Unless First, you sit through Violet's minute before your own. If First, play her minute after D7.QUOTE. Any witness gives evidence outside both minutes. The chair waits for both speakers before ruling.*
 
 ### D7.WITNESS · Who can answer a question?
+
+- **After three refusals, ask the clerk to enter anonymous totals.** Preserve the lunch count or exact delivery times from Tuesday. The source later checks the minutes. This takes the witness slot and never substitutes for E1, E2, E3 or signatures.
 
 - **“Violet, will you read out the Thursday dates?”** → **VIOLET** “Twelve Thursdays. The next one’s got ‘cancelled’ next to it. I’ve left that one out.” *If trust below zero:* “I'll read what's on the sheet. You can do your own summing up.”
 - **“Yusuf, could you tell them when the van comes?”** → **YUSUF** “Eight fifteen, except when you send someone to count it. Then it's early.” *If Bay, he gives the reference.*

@@ -13,9 +13,9 @@ export function saturdayState(s:Run){
  const tue=tuesdayState(s),wed=wednesdayState(s),thu=thursdayState(s),fri=fridayState(s)
  const visit=c[k+'VISIT'],gathering=visit==='Gathering',job=c[k+'PLEDGE']
  const petition=fri.signatures||gathering
- const signatures=petition||job==='Signatures',room=fri.room||job==='Room',archive=tue.archive||job==='Archive'
- const bookings=tue.visit==='Pub'||!!fri.visit
- const declaration=thu.declaration||visit==='Register',schedule=fri.schedule
+ const signatures=petition||!s.deadlines&&job==='Signatures',room=fri.room||!s.deadlines&&job==='Room',archive=tue.archive||job==='Archive'
+ const bookings=tue.visit==='Pub'||(s.deadlines?fri.visit==='College':!!fri.visit)
+ const declaration=fri.declaration||visit==='Register',schedule=fri.schedule
  const compared=schedule&&declaration&&c.compare==='Attached'
  const press=fri.live?c[k+'PRESS']:undefined,broken=fri.broken||press==='Broken'
  const kept=wed.refused&&fri.slot==='Refused'&&press==='Kept'
@@ -28,10 +28,10 @@ export function saturdayState(s:Run){
  const missing=[!schedule&&'E2 · Schedule',!declaration&&'E3 · Register'].filter(Boolean)
  const motions=[
   {title:'Build Greyford Connect',ready:true,note:'Draft recommendation · No evidence required'},
-  {title:'Keep the Crown',ready:bookings&&signatures,note:!bookings?'Missing the booking dates':!signatures?'Missing petition signatures':'Booking dates and petition secured'},
+  {title:'Keep the Crown',ready:bookings&&signatures,note:!bookings?(signatures?'Missing booking dates (E1)':'Missing booking dates (E1) and signatures'):!signatures?'Missing petition signatures':'Booking dates and petition secured'},
   {title:'Pause the award for scrutiny',ready:compared,note:missing.length?'Missing '+missing.join(' and '):compared?'Schedule and declaration attached':'Compare E2 and E3, then attach both pages'}
  ]
- return {visit,gathering,job,petition,signatures,room,archive,bookings,declaration,schedule,compared,
+ return {visit,gathering,job,meals:job==='Meals',petition,signatures,room,archive,bookings,declaration,schedule,compared,
   press,broken,kept,fullQuote:press==='Broken',first:fri.first,rehearsed:job==='Rehearsed',
   testimony:vi?undefined:kept?'Anonymous totals':'Public rounded figures only',
   violetTrust:Math.min(2,thu.violetTrust+Number(!vi&&job==='Archive')),
@@ -65,9 +65,10 @@ export function saturday(s:Run,lines:Beat[],pause:object){
   say('Clerk · Chatter',instruction,'summons')
   n('You put the message in Files and immediately wonder whether that makes it a copy.')
  }
- ask(k+'VISIT',vi?'A public afternoon':'Two things at two o’clock',[
-  ['Gathering',vi?'Join the gathering outside the Crown.':'Go to the gathering outside the Crown.'],
-  ['Register',vi?'Read the register at the town hall.':'Go to the public register.']])
+ if(s.deadlines)say('Oliver · Chatter',(fri.signatures?'The petition’s in. ':'The petition shuts at four. ')+(state.schedule?'':'Too late for E2 now. ')+(fri.declaration?'You have the register page.':'The register shuts at four. I can’t collect for you.'))
+ ask(k+'VISIT',s.deadlines?'Two desks, one last afternoon. No late signatures or copies.':vi?'A public afternoon':'Two things at two o’clock',[
+  ['Gathering',s.deadlines?(fri.signatures?'Check the petition count outside the Crown.':'Collect the final petition signatures.'):vi?'Join the gathering outside the Crown.':'Go to the gathering outside the Crown.'],
+  ['Register',s.deadlines?(fri.declaration?'Check the stamped copy against the register.':'Collect entry 041 at the town hall (E3).'):vi?'Read the register at the town hall.':'Go to the public register.']])
  time='14.00'
  const live=state.gathering
  if(live){
@@ -78,7 +79,7 @@ export function saturday(s:Run,lines:Beat[],pause:object){
  }else{
   place='Public register';art='hall'
   n(vi?'The desk closes at four. The clock above it has been stopped at four since Easter.':'The clerk finds the declaration under “Other”.')
-  say('Clerk',wed.filed?'Entry 041. I’ve marked the page for the hearing. The fee is recorded here.':'Entry 041. R. Fenwick declared a fee from North Quay Partnerships a fortnight before the pack went out.','declaration')
+  say('Clerk',s.deadlines?'Entry 041. The clerk stamps the register page and hands it across.':wed.filed?'Entry 041. I’ve marked the page for the hearing. The fee is recorded here.':'Entry 041. R. Fenwick declared a fee from North Quay Partnerships a fortnight before the pack went out.','declaration')
   n(vi?'My phone starts playing a clip from the Gazette. Thirty seconds.':'The Gazette clip starts on your phone while the clerk puts the volume away.')
  }
  say(live?'Outside the Crown':'Gazette · 00:00 / 00:30',vi?'Two placards. “36 BEDS · SIGNED AND SEALED”. “ROOM FOR EVERYONE”. Both of them have my face on.':'“36 BEDS · SIGNED AND SEALED”. “ROOM FOR EVERYONE”. Both campaigns have used the same photograph of Violet.','placards')
@@ -103,15 +104,20 @@ export function saturday(s:Run,lines:Beat[],pause:object){
   if(c.minute6==='Violet')violet('I’d spend it getting the staples out.')
   if(c.minute6==='Wait')violet('That’s going to play havoc with the running order.')
  }
- time='17.15';place='Greyford College';art='desk'
+ time='17.15';place='College corridor';art='corridor'
+ if(s.deadlines)n(live?'By the time the crowd thins, the register is shut. Oliver is waiting by the college doors.':'The last petition sheet has gone in. Back at college, Oliver is propping the doors open with his bike.')
  say('Oliver','I’ve got a bike, a key and twenty minutes. Give me one job. Think carefully about hills.')
  const tasks:[string,string][]=[]
- if(!state.petition)tasks.push(['Signatures',vi?'Take the petition to the Thursday lot.':'I’ll get the names. Can you bring the sheet?'])
- if(!fri.room)tasks.push(['Room',vi?'See if we can still have Room B.':'Ask for Room B before they lock up.'])
+ if(!s.deadlines&&!state.petition)tasks.push(['Signatures',vi?'Take the petition to the Thursday lot.':'I’ll get the names. Can you bring the sheet?'])
+ if(s.deadlines&&fri.room)tasks.push(['Notices','Put directions to Room B on the old entrance.'])
+ if(s.deadlines&&!fri.room)tasks.push(['Meals','Take Graham his lunch next Thursday. Room B has gone.'])
+ if(!s.deadlines&&!fri.room)tasks.push(['Room',vi?'See if we can still have Room B.':'Ask for Room B before they lock up.'])
  if(!tue.archive)tasks.push(['Archive',vi?'Take the twelve cleared tapes to the library.':'Collect the twelve cleared tapes with Violet.'])
  tasks.push(['Rehearsed',vi?'Put the kettle on. I’ll write it myself.':'Take the night off. I’ll practise with the timer.'])
  ask(k+'PLEDGE',vi?'What can still be done?':'One favour left',tasks)
  if(state.job==='Signatures')n(vi?'Three people sign at the shop counter. The fourth brings a pen and changes her mind. Her line stays empty.':'The last two sign by the shop. Someone lends you a hardback on municipal drainage to lean on.')
+ if(state.job==='Notices')n('Oliver takes a roll of tape and a thick black pen. He draws the arrow first.')
+ if(state.meals)n('Oliver writes “Graham, noon” on his wrist. One Thursday covered. Eleven still to find.')
  if(state.job==='Room')n(vi?'The caretaker drops the key through the college letterbox. We spend ten minutes getting it back out.':'A picture of a wooden spoon comes back. Then the other side, with the key attached.')
  if(state.job==='Archive')n(vi?'I keep the two with the red dots. Oliver texts a receipt and a picture of his thumb.':'Violet checks off the catalogue numbers herself. The red dots stay with her.')
  if(state.rehearsed)n(vi?'I get the statement down from a minute forty to fifty-eight seconds. There’s room to take a breath.':'You get down to fifty-eight seconds by taking out every “as I say”.')

@@ -1,3 +1,4 @@
+const solve=require('./solve.cjs')
 // Run with node --experimental-strip-types tests/sunday.cjs in an isolated Chrome profile.
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
@@ -39,23 +40,26 @@ const url=require('node:url').pathToFileURL(process.cwd()+'/Mind the Gap.html').
  },selector)
  const choose=async n=>{await until('.options');await p.locator('.options button').nth(n).click()}
  await p.goto(url);await btn('New game').waitFor()
- for(const outcome of ['C','A','B']){
-  const vi=outcome!=='B'
-  if(!vi)await p.setViewportSize({width:390,height:844})
+ for(const vi of [true,false])for(const outcome of ['C','A','B']){
+  await p.setViewportSize(vi?{width:1440,height:900}:{width:390,height:844})
   await p.evaluate(s=>new Promise((resolve,reject)=>{
    const req=indexedDB.open('greyford-monday',1)
    req.onsuccess=()=>{const tx=req.result.transaction('game','readwrite');tx.objectStore('game').put(s,'slot0');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)}
   }),fixture(vi))
   await p.reload();await click('Continue');await click('Sunday · Lessons Have Been Learned')
   if(vi)await shot('stop')
-  await choose(0)
+  if(!vi&&outcome==='C'){
+   await until('.options')
+   await p.locator('.options button').filter({hasText:'anonymous totals'}).click()
+   assert.match(await p.locator('.reading').innerText(),/without the names/)
+  }else await choose(0)
   if(!vi){await until('.row7');await shot('student');await click('Echo');await click('Give them a quiet minute.')}
   await choose(0);await until('.motion7')
-  await click('Compare E2 and E3');await click('Attach both pages');await click('Close')
+  await click('Compare E2 and E3');await solve(p);await click('Close')
   if(vi)await shot('hearing')
-  await choose(0);await click('Cancel')
+  await choose(0);assert.doesNotMatch(await p.locator('dialog').innerText(),/was carried|was deferred|will pass/);await click('Cancel')
   await choose({A:0,B:1,C:2}[outcome]);await click('Confirm');await choose(1)
-  await until('.paper7');await shot({A:'centre',B:'pub',C:'inquiry'}[outcome])
+  await until('.paper7');await shot((vi?'violet-':'student-')+{A:'centre',B:'pub',C:'inquiry'}[outcome])
   await until('.report7');await shot(vi?'civic':'mobile')
   if(!vi){await p.waitForTimeout(500);await p.reload();await click('Continue');await p.locator('.report7').waitFor()}
   await until(vi?'.swallow7':'.student7');await shot(vi?'swallow':'card')

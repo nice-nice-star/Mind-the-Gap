@@ -27,7 +27,7 @@ export function wednesdayState(s:Run){
 
 export function wednesday(s:Run,lines:Beat[],pause:object,priorConcern:number){
  const vi=s.violet,c=s.choices,state=wednesdayState(s)
- let time='08.11',place=vi?'Greyford Quay':'Bedroom',art=vi?'hands':'room'
+ let time='08.11',place=vi?'Greyford Quay':'Bedroom',art=vi?'street':'room'
  function move(t:string,p:string,a:string){time=t;place=p;art=a}
  function say(who:string,text:string,exhibit?:Exhibit){
    lines.push({day:3,who,text,time,place,art,exhibit})
@@ -106,7 +106,7 @@ export function wednesday(s:Run,lines:Beat[],pause:object,priorConcern:number){
    say('Violet · Chatter',corrections.Deferred)
  }
  if(!vi)ask('caption3','A note for yourself?',[['Alarm','I thought she was dangerous.'],['Pass','Leave the page blank.']],'Private diary')
- move(vi?'16.40':'16.10','Margaret’s office','desk')
+ move(vi?'16.40':'16.10','Margaret’s office','recordsRoom')
  say('CIVIC · Review',vi?'Commissioned a redevelopment proposal.':'Originator of drawing.')
  if(vi){
    m('It says here you commissioned a redevelopment proposal.')
@@ -130,12 +130,12 @@ export function wednesday(s:Run,lines:Beat[],pause:object,priorConcern:number){
    m('Good. I can put that in a box.')
    ask('review3','Attach a correction to the original entry?', [['Filed','File “I first saw the crop on Tuesday evening.”'],['Unfiled','Keep my copy.']],'CIVIC')
  }
- if(state.filed)m(vi?'There. Look up the adviser’s surname under Interests tomorrow. The index is public.':'Look under Interests tomorrow. Use the adviser’s surname on this index slip. Please quote the register if you find anything.')
+ if(state.filed)m(s.deadlines?'Take this index slip to Interests. You’ll need the adviser’s name from the schedule. One desk per morning, I’m afraid.':vi?'There. Look up the adviser’s surname under Interests tomorrow. The index is public.':'Look under Interests tomorrow. Use the adviser’s surname on this index slip. Please quote the register if you find anything.')
  else m(vi?'Of course. I’ll put “further reading requested”.':'The public desk opens again on Saturday.')
  if(state.live||state.broken){
-   move('17.00','College corridor','desk')
+   move('17.00','College corridor','corridor')
    say('Clerk · Chatter',vi?'Give me the sender’s name and I can match the correspondence tonight. You’d have the annex before breakfast.':'I can check your figures against the originals tonight if you give me the name. I’d send the service schedule back with them.')
-   ask(vi?'V3.ACCESS':'D3.ACCESS','You promised to protect the source.',[
+   ask(vi?'V3.ACCESS':'D3.ACCESS',s.deadlines?'You promised to protect the source. The public queue takes Thursday morning. The register opens again on Saturday.':'You promised to protect the source.',[
     ['Refused',vi?'I’ll take my place in the queue.':'Just the public copy, whenever it’s ready.'],
     ['Broken','Send the name privately to the clerk.']],'Chatter')
    if(state.broken){

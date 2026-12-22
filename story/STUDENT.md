@@ -111,7 +111,7 @@ These are transient writing cues. Never display a phase as a diagnosis or a rank
 | The Idealist | D1.REP, volunteer because nobody should be left out | “There are enough chairs. Surely we can start there.” |
 | The Newly Enlightened | D3.IMAGE, declare that a single clip settles the dispute | “I’ve only seen part one, but I’m fairly confident I could chair this.” |
 | The Contrarian | D3.IMAGE, reject the correction solely because it came from the council, Contrarianism ≥2 after the line | “I was inclined to believe it until I saw the letterhead.” |
-| The Activist | D5.VISIT or D6.PLEDGE, take responsibility for signatures | “I’ve learnt more about this street in an hour than I have in a term. Mainly who’s got a dog.” |
+| The Activist | D5.VISIT or D6.VISIT, take responsibility for signatures | “I’ve learnt more about this street in an hour than I have in a term. Mainly who’s got a dog.” |
 | The Cynic | D4.LEAD, dismiss both offers as publicity | “Each of them’s kindly offered to put my name on their opinion.” |
 | The Independent Thinker | D7.MOTION, cite conflicting sources and separate two questions, Curiosity or Self-awareness ≥2 | “I want the ramp. I’d also like to know who’s paying for it. Can we have two votes?” |
 

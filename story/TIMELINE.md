@@ -79,10 +79,10 @@ I make out the word “back”. By tea time the paper will have a whole sentence
 Initialise evidence, signatures, room, archive, exemption request, comparison and private disclosures as absent. Store each selected line and its scene ID. Use the conditional prose in the screenplay as the callback list. Keep Closed, Read and Shown independent of public evidence.
 
 - **Source** begins as Club or Pledge. A live Pledge permits one offer each on Wednesday, Friday and Saturday. Declining all three yields Kept and *A Matter of Principle*. Accepting any one yields Broken immediately and suppresses later offers. Club authorises a collective credit. Neither a private tip nor a broken promise authorises a public name.
-- **Delivery** logs an early request on Tuesday or a standard request with Yusuf on Friday. An early reference or a mapped recess secures the exemption in A. A timed walk alone does not. The ramp note only affects the sign. In B and C the new restriction is not in force.
-- **Friday** supplies E1 if missing. The college visit permits Room or E2. The pub supplies signatures. The hearing and the survey remain mandatory on either branch.
-- **Saturday** allows signatures or E3 by travel. The separate favour buys one missing item among signatures, Room and Archive, or rehearsal. Extra copies provide no additional votes.
-- **Files** is always free. When both documents are present, show the following insert on Thursday, Friday, Saturday or before V7.MOTION. Never consume a day or a favour.
+- **Delivery** logs an early request on Tuesday or a standard request with Yusuf on Friday. An early reference or a submitted plan with both van measurements and a mapped recess secures the exemption in A. A timed walk alone does not. The ramp note only affects the sign. In B and C the new restriction is not in force.
+- **Friday** supplies missing E1 only at college. The college visit permits Room or an E2 reserved the previous evening. The pub supplies signatures. The hearing and the survey remain mandatory on either branch.
+- **Saturday** allows signatures or E3 by travel. After four, the separate favour covers delivery, directions or Archive. Rehearsal remains available. Extra copies provide no additional votes.
+- **Files** is always free. When both documents are present, ask the player to mark two matching entries per page and choose a supported conclusion. Only then show the following insert on Friday, Saturday or before V7.MOTION. Never consume a day or a favour.
 
 > **[Lay the two pages together]**  
 > I put a ruler under the name on the schedule. Same initials. Same firm. The declaration's dated a fortnight before they sent us the pack.  
@@ -98,8 +98,8 @@ Run the document reveal on both itineraries in each route. Verify that the heari
 |---|---|---|
 | Centre, with help | Street and Bay, Shop and Ramp, College and Room, gathering | A can be chosen even with B open. Exemption, shifted sign and Thursday lunch |
 | Saved frontage | Pub and Home, gathering or Friday petition, no Room, spend favour on Archive | B. £9.50 pint, missing lunch, twelve entries |
-| Public scrutiny | File on Wednesday, collect E3 Thursday, Hall for E2, compare, Friday petition | A, B and C offered. C keeps Margaret out of the article |
-| Late recovery | Unfiled, Shop, Rest, college annex, Saturday register, petition favour | All three after comparison. Without comparison only A and B |
-| A alone | Unfiled, Shop, Rest, college Room, Saturday register, rehearse | No E2 or signatures. Warn that a verbal objection lets A pass |
+| Public scrutiny | Pub on Tuesday, Hall for E2, Friday petition, Saturday register and comparison | A, B and C offered. C keeps Margaret out of the article |
+| Late recovery | Unfiled, Shop, reserve E2, college annex, Saturday register | A and C after comparison. The petition closed at four |
+| A alone | Unfiled, Shop, Rest, college Room, Saturday register, rehearse | No E2 or signatures. A verbal objection gets recorded separately |
 | Privacy | Keep all three offers, then repeat with a breach in each slot | Kept allows club testimony. Each breach cancels later offers and overrides the final message |
 | No encounter in II | Choose Oliver on Monday, attend the hearing | No shared stop memory, number or private explanation of the chair |

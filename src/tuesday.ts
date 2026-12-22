@@ -41,11 +41,11 @@ export function tuesday(s:Run,lines:Beat[],pause:object){
    move('12.15')
    n('Two messages. The lunch club treasurer can let me in. Yusuf’s got the council’s proposed diversion and an actual van due.')
  }else{
-   move('13.50','College corridor','desk')
+   move('13.50','College corridor','corridor')
    n('The landlord wants the room measured before the sale. Yusuf wants somebody to stand at the other end of a proposed diversion. Both say it’ll take ten minutes.')
  }
  ask(key+'VISIT',vi?'One afternoon. Where do I go?':'Where will you be useful?',[
-   ['Pub',vi?'Take a paperback to the Crown.':'Hold the tape upstairs at the Crown.'],
+   ['Pub',s.deadlines?'Check the booking diary at the Crown (E1).':vi?'Take a paperback to the Crown.':'Hold the tape upstairs at the Crown.'],
    ['Street',vi?'Walk the delivery route with Yusuf.':'Walk from the loading bay to the shop.']
  ])
  const pub=state.visit==='Pub'

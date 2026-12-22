@@ -202,3 +202,29 @@ dialog.files{width:min(1210px,96vw);max-height:96dvh}
 }
 .title .art.afterC:after{content:'DEFERRED  /  UNTIL FURTHER NOTICE';position:absolute;right:5%;bottom:22%;padding:10px 15px;background:#eee8d7;box-shadow:1px 2px 6px #0005;border:3px double;color:#833b30;font:bold clamp(10px,1vw,16px) monospace;transform:rotate(-4deg)}
 @media(max-width:760px){.title .art.afterC:after{bottom:auto;top:14%}}
+
+.title h1{padding-bottom:.22em}
+.title:has(.afterA,.afterB,.afterC) h1{margin-bottom:1.5vh}
+.title:has(.afterA,.afterB,.afterC) .mainNav button{padding-block:clamp(6px,1vh,12px)}
+.soundSwitch:has(span){border-radius:28px;padding-inline:16px;font-size:11px}
+.skipRead[aria-pressed=true],.historyTabs [aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.historyTabs{display:flex;border:1px solid var(--rule);margin-bottom:12px}
+.historyTabs button{flex:1;font-size:15px}
+.decision{display:block;width:100%;padding-inline:8px}
+.projection{position:absolute;inset:0;background:#0c1929ee;display:grid;place-items:center;container-type:size}
+.projection>div{width:min(88cqw,123cqh);max-height:94cqh;overflow:auto;background:#e7e7d9;padding:3cqh 4cqh;color:var(--ink);border-block:5px solid #121b20;box-shadow:0 0 60px #d5dfcd55;font:clamp(14px,3.6cqh,27px)/1.25 Georgia,serif}
+.projection b{font:700 .8em Arial;color:var(--wine)}
+.projection p{margin:1.5cqh 0;white-space:pre-line}
+.projection .sheet{width:min(90%,68cqh);margin:auto}
+@media(max-width:520px){
+ .play .brand,.title .brand i{display:none}
+ .tools{width:100%;justify-content:space-between}
+ .tools button{letter-spacing:0;padding-inline:4px}
+ .soundSwitch:has(span){font-size:10px;padding:8px}
+ .title header{gap:4px}
+ .title .brand{letter-spacing:.08em;gap:4px}
+ .title .brand svg{width:32px}
+}
+.art.recordsRoom:before,.art.printRoom:before,.art.corridor:before{height:304%;background-image:url('../art/college.png');background-position:center;top:-102%}
+.art.recordsRoom:before{top:-.6%;background-position:center 0}
+.art.corridor:before{top:auto;bottom:-.6%;background-position:center 100%}

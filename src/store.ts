@@ -14,17 +14,31 @@ export async function read(key:string){
  request.onerror=()=>reject(request.error)
  })
 }
-export async function write(key:string,value:any){
- const snapshot=JSON.parse(JSON.stringify(value))
- const ref=await db
- return new Promise<void>((resolve,reject)=>{
- const transaction=ref.transaction('game','readwrite')
- const store=transaction.objectStore('game')
- if(snapshot===null)store.delete(key)
- else store.put(snapshot,key)
- transaction.oncomplete=()=>resolve()
- transaction.onabort=()=>reject(transaction.error)
- })
+// Coalesce advances while a transaction is in flight. The last value for
+// each slot wins, and related updates in the same turn commit together.
+const pending=new Map<string,unknown>()
+let writing:Promise<void>|undefined
+export function write(key:string,value:any){
+ pending.set(key,JSON.parse(JSON.stringify(value)))
+ return writing??=flush()
+}
+async function flush(){
+ try{
+  const ref=await db
+  while(pending.size){
+   await new Promise<void>((resolve,reject)=>{
+    const transaction=ref.transaction('game','readwrite')
+    const store=transaction.objectStore('game')
+    for(const [key,snapshot] of pending){
+     if(snapshot===null)store.delete(key)
+     else store.put(snapshot,key)
+    }
+    pending.clear()
+    transaction.oncomplete=()=>resolve()
+    transaction.onabort=()=>reject(transaction.error)
+   })
+  }
+ }finally{writing=undefined}
 }
 export function valid(s:Run){
  try{return (!s.coldOpen||!!conversation(s.coldOpen)[s.coldOpen.at]) && s.version===1 && Array.isArray(s.points) && Boolean(script(s)[s.at])}catch{return false}

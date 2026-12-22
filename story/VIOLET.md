@@ -246,7 +246,7 @@ Give me the sender's name and I can match the correspondence tonight. You'd have
 
 ## Thursday · The Bigger Picture
 
-*08.32 · Bedroom. If Early, download E2. If Filed, collect E3 from the public index on the way to college. The receipt lists the adviser, a fee and North Quay Partnerships. Margaret's name appears nowhere on it.*
+*08.32 · Early E2 frees the morning to reserve E3 with Margaret’s index slip. The slip alone cannot be attached. Otherwise the schedule queue runs past closing time. The register reopens on Saturday.*
 
 *Recall Monday's question.*
 
@@ -300,20 +300,20 @@ Look at that. Graham could get in. If we move the van.
 
 ### V4.LEAD · Who gets the hour?
 
-- **“Check the bit I missed. I’ll do your folding.”** → *Late.* If E2 is missing, Oliver sends the public schedule. Otherwise he checks the alternative unloading point and sends a sketch. *I spend the evening folding consultation sheets. The gig upstairs finishes while I'm on the last hundred.*
-- **“Go home. I’ll ask at the consultation.”** → *Rest.* **OLIVER** “That's the first invitation I've had all week.” *The missed document stays missing. Flag Friday's annex option.*
+- **“Check the bit I missed. I’ll do your folding.”** → *Late.* If E2 is missing, Oliver reserves the public schedule for collection on Friday. Otherwise he checks the alternative unloading point and sends a sketch. *I spend the evening folding consultation sheets. The gig upstairs finishes while I'm on the last hundred.*
+- **“Go home. Let the deadline pass.”** → *Rest.* **OLIVER** “That's the first invitation I've had all week.” *The missed document stays missing. There is no Friday reservation.*
 
 *Whenever E2 and E3 first coexist, offer the free Files comparison in the timeline. Never compare them silently.*
 
 ## Friday · Public Consultation
 
-*09.10 · The sun comes out. A strip of it moves across the corridor while we carry chairs into a room without windows.*
+*09.10 · The sun comes out. A strip of it moves across the corridor while we carry chairs into the chamber. By the window, the last chair has a patch of sun all to itself.*
 
 I put the three plans on the table before the meeting. Someone puts a plate of custard creams over the dates. I move it.
 
 *Pinned:* A woman has printed out my correction. She asks me to sign it, as if it might go up in value.  
 *Direct:* Someone's brought a screenshot. One of the nine people I wrote to turns it over and writes “FOR COSTING” on the back.  
-*Deferred:* My original post is on the projector. When the chair asks who can explain the discrepancy, I have to walk through my own handwriting to get to the front.
+*Deferred:* My original post is on the projector. When the chair asks who can explain the discrepancy, I have to walk through my own words to get to the front.
 
 **VIOLET**  
 The Library never got built. Greyford Connect is the Hub you’re asking us about. Project Harbour is the one I put up. I said it looked settled. That was wrong. Thirty-six was an example. They are talking about accommodation. I want to know why Thursday's the first we've heard of it.
@@ -322,7 +322,7 @@ The Library never got built. Greyford Connect is the Hub you’re asking us abou
 
 *Library:* I nearly tell them about the man at the copier. I remember how quickly the last thing I posted acquired a life of its own. I leave his name out of it.
 
-*12.30 · The clerk adjourns until four. If E1 is missing, the treasurer leaves the club's dated booking slips at the public desk, with names obscured. Collect E1. If Broken, the envelope reads “For public use” where my name would have been.*
+*12.30 · Adjournment. If E1 is missing, the redacted slips can only be collected at college at 13.15.*
 
 ### V5.VISIT · Before the second sitting
 
@@ -332,12 +332,13 @@ The Library never got built. Greyford Connect is the Hub you’re asking us abou
 #### Carbon paper
 
 **OLIVER**  
-There's a copy of the annex in the other building. If I go for it now, you're doing these on your own.
+I can help you get the key or take you over to the annex desk. Both close at four.
 
 ### V5.MINUTES · College only
 
 - **“Stay. Put the Thursday room in the minutes.”** → *Room.* He crosses out *space to be explored*. We write *Room B, Thursdays, noon, ground floor*. The caretaker hands me a key on a wooden spoon.
-- **“Go for the annex. I’ll get the times right.”** → *E2.* If already held, the clerk authenticates my copy. An elderly man asks me to spell his street correctly. By the time I finish, the caretaker's gone.
+- **With an E3 appointment, collect the declaration.** Give up Room B. If you book the room instead, Saturday is the last chance to visit the register.
+- **With an E2 reservation, collect E2 in person.** The caretaker releases Room B to the choir. Without a reservation the alternative is checking the attendance figures.
 
 *16.00 · Both visits return to the chamber. The clerk accepts written submissions. If Bay, confirm the exemption reference. Otherwise submit the delivery request with Yusuf's permission. If Kerb or an unloading sketch is held, attach it. If Ramp, move the sign on the display plan. Exemption decisions still depend on the outcome.*
 
@@ -408,8 +409,8 @@ I recognise my photograph. It was taken on a good day. I wish I could remember w
 
 ### V6.PLEDGE · What can still be done?
 
-- **If signatures missing, “Take the petition to the Thursday lot.”** → *Signatures.* Three people sign at the shop counter. The fourth brings a pen and changes her mind. Her line stays empty.
-- **If Room missing, “See if we can still have Room B.”** → *Room.* The caretaker drops the key through the college letterbox. We spend ten minutes getting it back out.
+- **If Room booked, post directions at the old entrance.** → *Notices.*
+- **If Room missing, take Graham his lunch next Thursday.** → *Meals.* The booking deadline has passed.
 - **If Archive missing, “Take the twelve cleared tapes to the library.”** → *Archive.* I keep the two with the red dots. Oliver texts a receipt and a picture of his thumb.
 - **“Put the kettle on. I'll write it myself.”** → *Rehearsed.* I get the statement down from a minute forty to fifty-eight seconds. There's room to take a breath.
 

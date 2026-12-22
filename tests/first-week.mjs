@@ -9,11 +9,11 @@ const scarce={'2.VISIT':'Street','4.VISIT':'Shop','4.LEAD':'Rest','5.VISIT':'Col
 const samples=[
  ['01',true,{},false,'A'],
  ['02',true,{'2.TAPES':'Home','6.PLEDGE':'Archive','7.MOTION':'B'},false,'B'],
- ['03',true,{...scarce,'3.FILE':'Unfiled','5.MINUTES':'E2','6.PLEDGE':'Signatures','7.MOTION':'C'},true,'C'],
+ ['03',true,{...scarce,'3.FILE':'Unfiled','4.LEAD':'Late','5.MINUTES':'E2','6.PLEDGE':'Meals','7.MOTION':'C'},true,'C'],
  ['04',true,{...scarce,'3.FILE':'Unfiled','7.MOTION':'Object'},false,'A'],
  ['05',false,{},false,'A'],
  ['06',false,{'1.REP':'Reader','1.VISIT':'College','2.SOURCE':'Public','5.FORM':'Held','7.MOTION':'B',thread2:'Pass',thread4:'Pass'},false,'B'],
- ['07',false,{thread2:'Local',thread4:'Duty',challenge:'Reason','5.FORM':'Reverse','7.MOTION':'C'},true,'C'],
+ ['07',false,{thread2:'Local',thread4:'Duty',challenge:'Reason','5.FORM':'Reverse','6.VISIT':'Register','7.MOTION':'C'},true,'C'],
  ['08',false,{...scarce,'2.SOURCE':'Public','1.REP':'Reader',review3:'Unfiled','7.MOTION':'Abstain',thread2:'Pass',thread4:'Pass'},false,'A']
 ]
 const words=text=>text.match(/[a-z0-9]+(?:[’'\-][a-z0-9]+)*/gi)?.length??0

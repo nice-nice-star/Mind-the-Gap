@@ -33,10 +33,14 @@ export function thursdayState(s:Run){
  const response=c.challenge,admit=response==='Admit',deny=c.context==='Deny'
  const candid=['Admit','Clarify','Reason','Empathy','Nerve'].includes(response)||c.context==='Own'
  const trust=Number(admit||response==='Nerve')-Number(deny||response==='Cynicism')
- const schedule=scheduleBeforeThread||favour
- const compared=!!(schedule&&wed.filed&&c.compare==='Attached')
+ const schedule=scheduleBeforeThread||(!s.deadlines&&favour)
+ const reserved=s.deadlines&&!schedule&&favour
+ // A desk appointment is not a document. Older saves received a copy here.
+ const appointment=!!(s.deadlines&&s.registerPickup&&wed.filed&&wed.early)
+ const declaration=wed.filed&&!appointment&&(!s.deadlines||wed.early)
+ const compared=!!(schedule&&declaration&&c.compare==='Attached')
  return {
-  visit,route,hours,lead,scheduleBeforeThread,schedule,declaration:wed.filed,compared,
+  visit,route,hours,lead,scheduleBeforeThread,schedule,declaration,appointment,reserved,compared,
   sketch:favour&&scheduleBeforeThread,library:visit==='Shop'&&!!route,
   statement:positions[c.thread4],reversal,post:Number(c.echo4??-1),
   callback:!reversal?'ordinary':deny?'denial':candid?'candour':'unresolved',
@@ -71,15 +75,22 @@ export function thursday(s:Run,lines:Beat[],pause:object){
  const sam=(text:string)=>say('Samir',text)
  n(vi?'The first thing I do is check the date on everything. Even the milk.':'The consultation pack has arrived. The cover says “Everything you need to know”. You turn it over to check.')
  if(wed.early)say('Clerk · Chatter','The service schedule, as promised. Please acknowledge receipt.','schedule')
- if(wed.filed){
+ if(s.deadlines&&!wed.early){
   move('09.05','Town hall','hall')
-  n(vi?'I follow Margaret’s index slip. A declared fee from North Quay Partnerships. Her name is nowhere on the page.':'You follow the reference in the public index. The adviser declared paid work for North Quay Partnerships.','declaration')
+  say('Clerk','Ticket seventeen. Come back at two for the service schedule. If you miss it, reserve a copy tonight for Friday at the college.')
+  if(wed.filed)n(vi?'By the time I get to Interests the grille is down. Saturday, two till four. I keep the slip.':'The register closes while you queue. Margaret’s slip goes back in your pocket until Saturday.')
+ }else if(state.appointment){
+  move('09.05','Town hall','hall')
+  say('Clerk','Entry 041. That slip reserves a copy at college tomorrow. You’ll need to queue for it yourself. Otherwise try the public register on Saturday.')
+ }else if(state.declaration){
+  move('09.05','Town hall','hall')
+  n(s.deadlines?'The name on the annex and Margaret’s index slip lead straight to entry 041. The clerk stamps the copy.':vi?'I follow Margaret’s index slip. A declared fee from North Quay Partnerships. Her name is nowhere on the page.':'You follow the reference in the public index. The adviser declared paid work for North Quay Partnerships.','declaration')
  }
  if(vi){
-  move('10.00','College corridor','desk')
+  move('10.00','College corridor','corridor')
   o(c['V1.ASK']==='Lunch'?'Room B’s free on Thursdays. They’ve put a piano in it. You can eat round a piano, can’t you?':c['V1.ASK']==='Hours'?'I’ve asked them three times. The third time they bolded “available”.':'I’ve taken your name off. The staples still go through where it was.')
  }
- move('12.10','College corridor','desk')
+ move('12.10','College corridor','corridor')
  say('Public tender bulletin · Question 17',question,'bulletin')
  say('Procurement · Reply',reply.slice(0,2).join(' '),'bulletin')
  say('Procurement · Reply',reply.slice(2).join(' '),'bulletin')
@@ -104,9 +115,9 @@ export function thursday(s:Run,lines:Beat[],pause:object){
  time='13.00'
  say('Press cuttings','One reply. Three notifications. Open a headline to find the sentence it came from.','press')
  move('14.00','High street','street')
- ask(k+'VISIT',vi?'Which promise needs checking?':'One afternoon. Which way?',[
-  ['Hall',vi?'Read the service schedule at the town hall.':'Read the signed schedule at the town hall.'],
-  ['Shop',vi?'Lay the site plan out on the shop counter.':'Take the site plan to Yusuf’s counter.']])
+ ask(k+'VISIT',s.deadlines?(wed.early?'You already have E2. Check its wording or help Yusuf measure the bay?':'The clerk and Yusuf both expect you at two. Missing E2 means using Friday afternoon to collect it.'):vi?'Which promise needs checking?':'One afternoon. Which way?',[
+  ['Hall',s.deadlines?'Town hall · Read the signed schedule (E2).':vi?'Read the service schedule at the town hall.':'Read the signed schedule at the town hall.'],
+  ['Shop',s.deadlines?'Yusuf’s shop · Measure the van for the unloading bay.':vi?'Lay the site plan out on the shop counter.':'Take the site plan to Yusuf’s counter.']])
  if(state.visit==='Hall'){
   move('14.10','Town hall','hall')
   n(wed.early?'The signed page matches the download. Even the little mark where somebody tried to staple it twice.':c['D1.REP']==='Reader'?'The envelope still says “Requested Monday”.':'The service schedule is stapled to the back of the tender.','schedule')
@@ -132,6 +143,7 @@ export function thursday(s:Run,lines:Beat[],pause:object){
   }
  }else{
   move('14.10','Corner shop','street')
+  if(s.deadlines)y('Two metres across the mirrors. That’s the van. If the bay’s any narrower, I’ll have to post the groceries through the window.')
   if(vi){
    n('Yusuf lays the swallow on one end of the map to hold it flat. The bird’s beak points at the new ramp.')
    y('Look at that. Graham could get in. If we move the van.')
@@ -161,7 +173,12 @@ export function thursday(s:Run,lines:Beat[],pause:object){
   sam('I’ll decide that when they tell me where.')
   if(vi)n('When Samir hands back the pen I notice the swallow on the counter. His sheet and mine have the same grubby outline of the yard.')
  }
- move('20.10','College print room','desk')
+ if(s.deadlines){
+  time='18.40'
+  say('Oliver · Chatter',state.visit==='Hall'?'Still at the town hall? Bring the page to college. I’m in the print room, past the blue doors.':'On your way back from Yusuf’s, could you stop at college? I’ve got six hundred leaflets and only two hands.')
+  move('20.10','College print room','printRoom')
+  n(vi?'I follow the sound of the copier. Every third sheet lands on the floor.':'The last blue door is wedged open with a box of paper. Oliver catches a leaflet as it comes off the copier.')
+ }else move('20.10','College print room','printRoom')
  if(!vi){
   say('Oliver · College thread','Back to Tuesday’s question. If the people on this street vote against the permanent centre, should that settle it?')
   ask('thread4','Post a reply about Greyford Connect?',[...Object.entries(positions) as [string,string][],['Pass','No public reply.']],'Public college thread')
@@ -288,24 +305,34 @@ export function thursday(s:Run,lines:Beat[],pause:object){
      break
    }
   }
-  o('I’ve got an hour before they lock up. I can get you the bit you missed if you take my place on the folding machine.')
+  o(s.deadlines?'I’ve got one hour left. Take my place on the folding machine and I can do one errand.':'I’ve got an hour before they lock up. I can get you the bit you missed if you take my place on the folding machine.')
   me('Where’s the machine?')
   o('I was rather hoping it’d be you.')
  }
- const task=state.scheduleBeforeThread?'Check the alternative unloading point and send a sketch':'Fetch the missing service schedule (E2)'
- ask(k+'LEAD',task+'? Oliver has one hour left.',vi?[
+ if(s.deadlines){
+  if(state.scheduleBeforeThread){
+   o(tue.bay?'Yusuf’s applied for an exemption already. The council still needs a sketch showing where a van can stop without blocking the ramp.':state.visit==='Hall'?'Yusuf’s van would block the new wheelchair ramp. There’s a recess by the bins. I can sketch it tonight, but we still need the van’s measurements.':'Yusuf sent the measurements. If I check the recess by the bins tonight, we can send in a drawing with his application.')
+  }else o('The annex desk has shut. I can get a reservation in before nine. Tomorrow it’s the annex or the room key. The caretaker won’t wait.')
+ }
+ const task=s.deadlines?(state.scheduleBeforeThread?'Fold leaflets while Oliver checks the unloading point':'Reserve E2 for Friday at college and do Oliver’s folding'):state.scheduleBeforeThread?'Check the alternative unloading point and send a sketch':'Fetch the missing service schedule (E2)'
+ ask(k+'LEAD',task+'? Oliver has one hour left.',s.deadlines?[
+  [vi?'Late':'Fold',state.scheduleBeforeThread?'I’ll fold. Check the bay for Yusuf.':'Book the collection. I’ll fold.'],
+  ['Rest',state.scheduleBeforeThread?'Let Oliver go home. Leave the sketch out.':'Go home. Let the E2 deadline pass.'],
+  ...(!vi?[['Cynic','You’re both after a name for the leaflet. Count me out.'] as [string,string]]:[])
+ ]:vi?[
   ['Late','Check the bit I missed. I’ll do your folding.'],['Rest','Go home. I’ll ask at the consultation.']
  ]:[['Fold','Go on. Leave the pile here.'],['Rest','Go home. I’ll try again tomorrow.'],['Cynic','You’re both after a name for the leaflet. Count me out.']])
  time='21.10'
  if(state.lead==='Late'||state.lead==='Fold'){
-  if(state.sketch)say('Oliver · Chatter','Sketch enclosed. Recess by the bins, ramp clear. I’ve marked it in blue.','sketch')
+  if(state.reserved)say('Oliver · Chatter','Collection slip 17. College annex desk, Friday 13.15. Bring the slip. They won’t release the page by phone.')
+  else if(state.sketch)say('Oliver · Chatter',s.deadlines&&state.visit==='Hall'?'Recess measured. Ramp clear. Van width still missing.':'Sketch enclosed. Recess by the bins, ramp clear. I’ve marked it in blue.','sketch')
   else say('Oliver · Chatter','Here’s your missing annex. Wednesday mornings, ten till twelve.','schedule')
   n(vi?'I spend the evening folding consultation sheets. The gig upstairs finishes while I’m on the last hundred.':'You miss the last bus. The skin on your thumb has acquired a neat straight line.')
  }else if(vi)o('That’s the first invitation I’ve had all week.')
  else if(state.lead==='Cynic'){n('Oliver and the petition organiser take you off their draft endorsements.');n('Each of them’s kindly offered to put my name on their opinion.')}
  else n('He packs two sandwiches into a bag marked confidential.')
  move('22.40','Bedroom','room')
- if(!state.schedule)n('Tomorrow’s consultation desk will have a public copy of the missing annex.')
+ if(!state.schedule)n(s.deadlines?(state.reserved?'Friday at 13.15. The annex desk, the petition and the room booking all have the same time against them.':'Nine o’clock has gone. The next collection is on Monday, after the hearing.'):'Tomorrow’s consultation desk will have a public copy of the missing annex.')
  if(state.schedule&&state.declaration)say('Files','Both public pages are available. Compare them in Files and decide whether to attach them.')
  if(!vi)eveningChat(4,c,wed.topics,ask,say)
  if(!vi&&state.post<0)ask('echo4','Publish the operator’s fees.',accountability.map((text,i)=>[String(i),text]),'Echo · Corporate Accountability')

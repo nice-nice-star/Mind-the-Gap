@@ -14,6 +14,7 @@ import {fridayState,participation} from './friday'
 import {accountability,thursdayState} from './thursday'
 import {moderation,wednesdayState} from './wednesday'
 import {heritage,tuesdayState} from './tuesday'
+import {days,checkpoint,rewind,readKey,recoverPoints} from './replay'
 import {sound} from './audio'
 const screen=ref('title'),run=ref(newRun()),draft=ref(newRun()),slots=ref([null,null,null,null]),ready=ref(false)
 const modal=ref(''),dialog=ref(),pending=ref(null),notice=ref(''),blocked=ref(false)
@@ -23,13 +24,32 @@ const history=computed(()=>lines.value.slice(0,run.value.at+1))
 const collected=computed(()=>collection(history.value))
 const exhibit=computed(()=>beat.value.exhibit)
 const display=computed(()=>exhibit.value==='trio'?['a','b','full']:exhibit.value==='pair'?['a','b']:[exhibit.value])
-const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
 const titles=['','Last Orders','A Matter of Concern','The Bigger Picture','Public Consultation','Keep Calm','Lessons Have Been Learned']
 const day=computed(()=>beat.value.day||1)
 const done=computed(()=>beat.value.who==='End of '+days[day.value-1])
 const sun=computed(()=>day.value===7)
 const last=computed(()=>sundayState(run.value))
 const archive=ref({})
+const completed=ref({})
+const weeks=computed(()=>Object.values(completed.value))
+const choicesOnly=ref(false)
+const decisions=computed(()=>(run.value.pointsInTime||[]).map((p,i)=>({...p,i})).filter(p=>p.action).reverse())
+function rememberWeek(s){
+ const route=s.violet?'violet':'student'
+ completed.value[route]=copy(s)
+ write('week-'+route,s).catch(failure)
+}
+function replay(s,i){
+ const p=s.pointsInTime[i]
+ confirm((!s.registerPickup&&p.day===1&&!p.action?'Monday starts with the new collection deadlines. ':'')+'Return to '+days[p.day-1]+' · '+p.time+'? This replaces the autosave. Manual saves and completed weeks are kept.',()=>{
+  close()
+  run.value=copy(rewind(s,i))
+  if(p.day===1&&!p.action)run.value.deadlines=run.value.registerPickup=true
+  go('play')
+  save()
+  ping()
+ })
+}
 const scene=computed(()=>run.value.coldOpen)
 const exchanges=computed(()=>scene.value?conversation(scene.value):[])
 function advanceOffice(skip=false){
@@ -43,9 +63,11 @@ function advanceOffice(skip=false){
 const reviewChoice=ref('')
 const silent=computed(()=>sun.value&&(beat.value.seconds===0||['bird','card','black'].includes(beat.value.panel)))
 const voting=computed(()=>beat.value.key?.endsWith('7.MOTION'))
+let finishing
 function complete(){
+ rememberWeek(run.value)
  archive.value=finish(archive.value,run.value)
- write('completion7',archive.value).catch(failure)
+ finishing=write('completion7',archive.value).catch(failure)
 }
 function review(name){
  reviewChoice.value=name
@@ -61,11 +83,13 @@ const firstPair=computed(()=>readyCompare.value&&!collection(history.value.slice
 const startFile=ref('')
 function attach(){
  if(!readyCompare.value||sixth.value.compared||last.value.motion)return
+ checkpoint(run.value,beat.value,'Attach E2 and E3')
  run.value.choices.compare='Attached'
  save();ping('civic')
 }
 function inspectEvidence(){open('Files');startFile.value='compare'}
 function addContext(){
+ checkpoint(run.value,beat.value,'Attach public context')
  run.value.choices.civic4='Context'
  save();ping('civic')
 }
@@ -84,6 +108,7 @@ const response=computed(()=>sun.value?last.value.post:sat.value?sixth.value.post
 function nextDay(){
  run.value.choices.chapter=days[day.value]
  run.value.at++
+ checkpoint(run.value,beat.value)
  ping('civic')
  save()
  nextTick(()=>document.querySelector('.reading')?.focus())
@@ -96,7 +121,7 @@ const profile=computed(()=>run.value.violet?'I  /  Violet Mercer':'II  /  '+run.
 const flags=computed(()=>consequences(run.value))
 const correction=computed(()=>beat.value.key==='D1.NOTE')
 const names=['Violet','Oliver','Yusuf','Margaret']
-const portrait=computed(()=>names.includes(beat.value.who)&&(['desk','street','pub'].includes(beat.value.art)||(fri.value&&beat.value.art==='hall'))&&!(run.value.violet&&beat.value.who==='Violet')&&beat.value.who!==run.value.name)
+const portrait=computed(()=>names.includes(beat.value.who)&&(['desk','street','pub','recordsRoom','corridor','printRoom'].includes(beat.value.art)||(fri.value&&beat.value.art==='hall'))&&!(run.value.violet&&beat.value.who==='Violet')&&beat.value.who!==run.value.name)
 const copy=x=>JSON.parse(JSON.stringify(x))
 const label=s=>s.violet?'I · Violet Mercer':'II · '+s.name
 function stamp(s){let b=script(s)[s.at];return (s.coldOpen?'Mon · Council offices · 08.47':weekday(b)+' · '+b.place+' · '+b.time)+'  /  '+new Date(s.stamp).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}
@@ -118,8 +143,22 @@ onMounted(async()=>{
    s.hearingSkills=true
    s.silenceLeft=17
   }
+  if(!s.choices.chapter||['Monday','Tuesday'].includes(s.choices.chapter))s.deadlines=s.registerPickup=true
+  recoverPoints(s,script(s).slice(0,s.at+1))
   slots.value[i]=s
  }}))
+ for(const route of ['violet','student']){
+  const week=await read('week-'+route)
+  if(week?.pointsInTime&&valid(week))completed.value[route]=week
+ }
+ const readLines=await read('read-lines')
+ seen.value=new Set(readLines||[])
+ for(const s of slots.value.filter(Boolean).sort((a,b)=>b.stamp-a.stamp)){
+  const story=script(s)
+  if(!readLines&&!s.coldOpen)for(const b of story.slice(0,s.at))if(!b.options)seen.value.add(readKey(s,b))
+  if(story[s.at].who==='End of Sunday'&&!completed.value[s.violet?'violet':'student'])rememberWeek(s)
+ }
+ if(!readLines&&seen.value.size)await write('read-lines',[...seen.value])
  const saved=await read('completion7')||{}
  archive.value=recover(saved,slots.value)
  if(!saved.previous&&archive.value.previous)await write('completion7',archive.value)
@@ -131,6 +170,8 @@ watch(prefs,()=>{if(ready.value)write('preferences',prefs.value).catch(failure)}
 const ping=(kind='step')=>sound(prefs.value.volume/100,kind)
 function go(s){screen.value=s;nextTick(()=>window.scrollTo(0,0))}
 function open(title){
+ skipping.value=false
+ choicesOnly.value=false
  startFile.value=''
  pending.value=null;modal.value=title
  if(!dialog.value.open)dialog.value.showModal()
@@ -144,6 +185,7 @@ function begin(s){
   const week=copy(s)
   beginWeek(week,archive.value)
   run.value=week
+  checkpoint(week,beat.value)
   go('play')
   ping(week.coldOpen?'':'civic')
   save()
@@ -168,6 +210,20 @@ watch(()=>holding.value&&!modal.value&&!hidden.value&&run.value.silenceLeft,(sec
  },1000)
  cleanup(()=>clearTimeout(id))
 })
+const seen=ref(new Set())
+const skipping=ref(false)
+const lineKey=computed(()=>readKey(run.value,beat.value))
+const canSkip=computed(()=>playing.value&&!scene.value&&!modal.value&&!hidden.value&&!done.value&&
+ !beat.value.options&&!beat.value.hold&&!silent.value&&seen.value.has(lineKey.value))
+function toggleSkip(){
+ if(canSkip.value)skipping.value=!skipping.value
+}
+watch([skipping,canSkip,beat],([active,allowed],_,cleanup)=>{
+ if(!active)return
+ if(!allowed){skipping.value=false;return}
+ const timer=setTimeout(()=>{if(skipping.value&&canSkip.value)answer()},110)
+ cleanup(()=>clearTimeout(timer))
+})
 function answer(code,confirmed=false){
  const b=beat.value
  if(!playing.value||done.value||modal.value)return
@@ -176,20 +232,25 @@ function answer(code,confirmed=false){
  if(!opt||opt[2])return
  if(voting.value&&!confirmed){
   open('Motion')
-  const result=['Object','Abstain'].includes(code)?'The draft will pass. Greyford Connect will be approved.':endings[code].decision
-  confirm(result+' Submit this recommendation?',()=>{close();answer(code,true)})
+  confirm('“'+opt[1]+'” Submit this to the chair?',()=>{close();answer(code,true)})
   return
  }
+ checkpoint(run.value,b,opt[1])
  if(b.key==='evening')run.value.post=Number(code)
  else run.value.choices[b.key]=code
  }
+ if(!b.options&&!seen.value.has(lineKey.value)){
+  seen.value.add(lineKey.value)
+  write('read-lines',[...seen.value]).catch(failure)
+ }
  if(!['evening','echo2','echo3','echo4','echo5','echo6','echo7'].includes(b.key))run.value.at++
  if(sun.value&&done.value)complete()
- if(!beat.value.hold&&!b.hold)ping(beat.value.record?'civic':'step')
+ if(!skipping.value&&!beat.value.hold&&!b.hold)ping(beat.value.record?'civic':'step')
  save()
  nextTick(()=>{const box=document.querySelector('.reading');if(box){box.scrollTop=0;box.focus({preventScroll:true})}})
 }
 function post(i){
+ checkpoint(run.value,beat.value,'Echo · '+daily.value[i])
  if(sun.value)run.value.choices.echo7=String(i)
  else if(sat.value)run.value.choices.echo6=String(i)
  else if(fri.value)run.value.choices.echo5=String(i)
@@ -199,7 +260,7 @@ function post(i){
  else run.value.post=i
  save();close();ping()}
 function toggleSound(){prefs.value.volume=prefs.value.volume?0:35;ping()}
-function returnTitle(){close();go('title')}
+async function returnTitle(){await finishing;close();go('title')}
 function key(e){
  if(!playing.value||e.ctrlKey||e.metaKey||e.altKey||e.repeat||modal.value)return
  if(scene.value){
@@ -209,6 +270,9 @@ function key(e){
   }
   return
  }
+ if(e.key.toLowerCase()==='s'){toggleSkip();return}
+ if(skipping.value){skipping.value=false;return}
+ if(e.key.toLowerCase()==='h')open('History')
  if(e.key.toLowerCase()==='f')open('Files')
  if(e.key==='Escape')open('Menu')
  if(e.key===' '||e.key==='Enter'){
@@ -225,7 +289,7 @@ onMounted(()=>window.addEventListener('keydown',key))
 <section v-if="screen==='title'" class="title page">
  <div class="art" :class="archive.latest?'after'+archive.latest:'bird'"></div><div class="wash"></div>
  <header><div class="brand"><Icon name="swallow"/> Greyford <i></i> England</div>
- <button class="round" @click="toggleSound" :aria-label="prefs.volume?'Mute sound':'Enable sound'"><Icon :name="prefs.volume?'volume':'mute'"/></button></header>
+ <button class="round soundSwitch" @click="toggleSound" :aria-label="prefs.volume?'Mute sound':'Enable sound'"><span v-if="ready&&!prefs.volume">Sound off · Enable</span><Icon :name="prefs.volume?'volume':'mute'"/></button></header>
  <div class="splash">
   <div class="kicker gold"><em></em> A political visual novel</div>
   <h1>Mind<br><i>the</i> Gap</h1>
@@ -233,6 +297,7 @@ onMounted(()=>window.addEventListener('keydown',key))
    <button v-if="recent" @click="load(recent)">Continue <Icon name="arrow"/></button>
    <button :disabled="!ready" @click="go('routes')">New game <Icon name="arrow"/></button>
    <button @click="open('Load game')">Load game <Icon name="load"/></button>
+   <button v-if="weeks.length" @click="open('Replay chapter')">Replay chapter <Icon name="back"/></button>
    <button v-if="archive.latest" @click="open('The Minutes')">The Minutes <Icon name="book"/></button>
    <button v-if="archive.violet&&archive.student" @click="reviewChoice='';open('Duplicate Participation Review')">CIVIC · Internal <Icon name="file"/></button>
    <button @click="open('Settings')">Settings <Icon name="settings"/></button>
@@ -282,6 +347,7 @@ onMounted(()=>window.addEventListener('keydown',key))
  <header v-if="!silent">
  <div class="brand"><Icon name="swallow"/><span>{{profile}}</span></div>
  <div class="tools">
+ <button class="skipRead" :disabled="!canSkip" @click="toggleSkip" :aria-pressed="skipping" title="Skip read dialogue (S)">{{skipping?'Stop':'Skip read'}}</button>
  <button v-if="echoOpen" @click="open('Echo')"><Icon name="chat"/> Echo <i v-if="!run.violet&&response<0" class="dot"></i></button>
  <button class="fileTool" @click="open('Files')" aria-label="Files"><Icon name="load"/> Files</button>
  <button @click="open('CIVIC')"><Icon name="file"/> CIVIC</button>
@@ -289,10 +355,13 @@ onMounted(()=>window.addEventListener('keydown',key))
  <button @click="open('Save game')" aria-label="Save game"><Icon name="save"/></button>
  <button @click="open('Menu')" aria-label="Menu"><Icon name="menu"/></button></div>
  </header>
- <div class="stage" :key="beat.art" @click="!beat.options&&answer()">
+ <div class="stage" :key="beat.art" @click="skipping?toggleSkip():!beat.options&&answer()">
  <div class="art" :class="beat.art"></div>
  <Finale v-if="sun" :beat="beat" :last="last" :run="run" :record="record"/>
- <div class="stamp" v-if="!exhibit&&!beat.panel&&beat.seconds===undefined"><Icon name="clock"/> {{weekday(beat)}} &nbsp; {{beat.time}} <i></i> {{beat.place}}</div>
+ <div v-if="beat.projection" class="projection">
+  <div><b>Echo · Violet Mercer</b><p>{{beat.projection}}</p><Plate id="crop"/></div>
+ </div>
+ <div class="stamp" v-if="!beat.projection&&!exhibit&&!beat.panel&&beat.seconds===undefined"><Icon name="clock"/> {{weekday(beat)}} &nbsp; {{beat.time}} <i></i> {{beat.place}}</div>
  <button v-if="exhibit" class="exhibit" :class="{double:display.length===2,triple:display.length===3}" aria-label="Inspect documents" @click.stop="open('Files')">
   <Plate v-for="id in display" :key="id" :id="id" :friday="fifth" :saturday="sixth"/>
   <span><Icon name="load"/> {{display.length>1?'Compare plans':'Inspect'}} · F</span>
@@ -311,22 +380,23 @@ onMounted(()=>window.addEventListener('keydown',key))
  <div v-if="record.correction"><b>Correction</b>{{record.correction}}</div></div>
  <button class="primary" v-if="readyCompare&&!last.motion&&(firstPair||beat.who==='Files'||done||voting)" @click="inspectEvidence">{{sixth.compared?'Review attached pages':'Compare E2 and E3'}}</button>
  <div v-if="beat.options" class="options">
- <button v-for="([code,text,locked],j) in beat.options" :key="code" :disabled="!!locked" @click="answer(code)"><b>0{{j+1}}</b><span>{{text}} <small v-if="['challenge','proof4','opening7','D7.QUOTE'].includes(beat.key)&&skills.includes(code)">{{code}} 2{{code==='Reason'?' · E2':beat.key==='opening7'&&code==='Cynicism'?' · E3':code==='Nerve'&&beat.key==='D7.QUOTE'?' · Hold the floor in silence':''}}</small><small v-if="voting&&['Abstain','Object'].includes(code)">Draft passes</small><small v-if="code==='Chairs'">{{locked||'Absurdity 2'}}</small></span></button>
+ <button v-for="([code,text,locked],j) in beat.options" :key="code" :disabled="!!locked" @click="answer(code)"><b>0{{j+1}}</b><span>{{text}} <small v-if="['challenge','proof4','opening7','D7.QUOTE'].includes(beat.key)&&skills.includes(code)">{{code}} 2{{code==='Reason'?' · E2':beat.key==='opening7'&&code==='Cynicism'?' · E3':code==='Nerve'&&beat.key==='D7.QUOTE'?' · Hold the floor in silence':''}}</small><small v-if="code==='Chairs'">{{locked||'Absurdity 2'}}</small></span></button>
  </div>
  <div v-else-if="done" class="end">
  <p v-if="!sun">{{days[day-1]}}’s account is complete.</p>
  <p v-else>{{endings[last.outcome].title}} · {{run.violet?'Violet Mercer':run.name}}</p>
+ <button v-if="sun" @click="open('History');choicesOnly=true">Return to choice</button>
  <button v-if="sun" @click="open('The Minutes')">The Minutes</button>
  <button v-if="days[day]" class="primary" @click="nextDay">{{days[day]}} · {{titles[day]}} <Icon name="arrow"/></button>
  <button v-if="sat" @click="open('Files');startFile='hearing'">Sunday papers</button>
  <button @click="open('CIVIC')">Review CIVIC</button><button @click="open('Save game')">Save game</button><button @click="returnTitle" class="primary">Return to title <Icon name="arrow"/></button></div>
- <button v-else class="next" @click="answer()">{{beat.hold?'Skip silence':'Continue'}} <Icon name="arrow"/></button>
+ <button v-else class="next" @click="skipping?toggleSkip():answer()">{{skipping?'Stop skipping':beat.hold?'Skip silence':'Continue'}} <Icon name="arrow"/></button>
  </div></div>
 </section>
 
 <dialog :class="{files:modal==='Files'}" ref="dialog"  @cancel.prevent="close" aria-labelledby="heading">
  <div class="bar"><h3 id="heading">{{pending?'Confirm':modal}}</h3><button class="close" aria-label="Close" @click="close"><Icon name="close"/></button></div>
- <Files v-if="modal==='Files'" :ids="collected" :friday="fifth" :saturday="sixth" :trio="fri||sat||sun" :sealed="!!last.motion" :initial="startFile||exhibit" :attached="sixth.compared" @attach="attach" :violet="run.violet"/>
+ <Files v-if="modal==='Files'" :ids="collected" :thursday="fourth" :deadlines="run.deadlines" :friday="fifth" :saturday="sixth" :trio="fri||sat||sun" :sealed="!!last.motion" :initial="startFile||exhibit" :attached="sixth.compared" @attach="attach" :violet="run.violet"/>
  <div v-else class="inside">
  <template v-if="pending"><p>{{pending.text}}</p><div class="between"><button class="cancel" @click="close">Cancel</button><button class="primary" @click="pending.fn">Confirm</button></div></template>
  <article class="minutes7" v-else-if="modal==='The Minutes'">
@@ -346,12 +416,20 @@ onMounted(()=>window.addEventListener('keydown',key))
  <div class="menu" v-else-if="modal==='Menu'">
  <button v-for="s in (scene?['Save game','Load game','Settings']:['Save game','Load game','History','Settings'])" @click="open(s)">{{s}} <Icon name="arrow"/></button>
  <button @click="returnTitle">Return to title <Icon name="back"/></button></div>
+ <template v-else-if="modal==='Replay chapter'">
+ <p class="hint">Start a day from the last completed week for each account.</p>
+ <section v-for="week in weeks" :key="week.violet" class="menu">
+ <h3>{{label(week)}}</h3>
+ <template v-for="(p,i) in week.pointsInTime" :key="i">
+ <button v-if="!p.action" @click="replay(week,i)">{{days[p.day-1]}} <Icon name="arrow"/></button>
+ </template></section>
+ </template>
  <template v-else-if="modal==='Settings'">
  <label>Text size · {{prefs.size}}%<input type="range" min="85" max="200" step="5" v-model.number="prefs.size"></label>
  <label>Rain & effects · {{prefs.volume}}%<input type="range" min="0" max="100" v-model.number="prefs.volume" @input="sound(Number($event.target.value)/100)"></label>
  <label><input type="checkbox" v-model="prefs.motion"> Scene transitions</label>
  <p :style="{fontSize:(prefs.size/100)+'em'}">Your opinions are important to us. They have been recorded.</p>
- <small>Space or Enter to advance · Number keys to choose · Esc for the menu. Text appears instantly.</small>
+ <small>Space or Enter to advance · Number keys to choose · S to skip read dialogue · H for history · Esc for the menu. Text appears instantly.</small>
  </template>
  <template v-else-if="modal==='Save game'||modal==='Load game'">
  <p class="hint">Stored in this browser on this device.</p>
@@ -369,6 +447,16 @@ onMounted(()=>window.addEventListener('keydown',key))
  <div v-for="b in feed" class="log"><b>{{b.time}} · {{b.who}}</b>{{b.text}}</div>
  </template>
  <template v-else-if="modal==='History'">
+ <div class="historyTabs">
+ <button :aria-pressed="!choicesOnly" @click="choicesOnly=false">Dialogue</button>
+ <button :aria-pressed="choicesOnly" @click="choicesOnly=true">Return to choice</button>
+ </div>
+ <template v-if="choicesOnly">
+ <p class="hint" v-if="!decisions.length">New choices will appear here once you make them.</p>
+ <button class="decision log" v-for="p in decisions" :key="p.i" @click="replay(run,p.i)">
+ <b>{{days[p.day-1]}} · {{p.time}}</b>{{p.action}}</button>
+ </template>
+ <template v-else>
  <div v-if="notes.source" class="log"><b>Chatter · Source agreement</b>{{ sixth.kept?'A Matter of Principle · promise kept':sixth.fullQuote?'Promise broken · full quotation':fifth.first?'Promise broken · first speaking slot':fifth.slot==='Refused'?'Identity protected · second offer declined':third.broken?(collected.includes('schedule')?'Promise broken · schedule received':'Promise broken · schedule due tomorrow'):third.refused?'Identity protected · first offer declined':{Pledge:'Identity protected · promise active',Club:'Thursday Lunch Club · collective credit only',Public:'Public figures only'}[notes.source]}}</div>
  <div v-if="sixth.compared" class="log"><b>Files · Public evidence</b>Cross-reference saved · E2 and E3 attached.</div>
  <div v-if="last.post>=0&&last.post<3" class="log"><b>Echo · Mental Health Awareness</b>{{comments[last.post]}}</div>
@@ -377,8 +465,9 @@ onMounted(()=>window.addEventListener('keydown',key))
  <div v-if="fourth.post>=0&&fourth.post<3" class="log"><b>Echo · Corporate Accountability</b>{{accountability[fourth.post]}}</div>
  <div v-if="third.post>=0&&third.post<3" class="log"><b>Echo · Combat Misinformation</b>{{moderation[third.post]}}</div>
  <div v-if="notes.post>=0&&notes.post<3" class="log"><b>Echo · Protect Local Heritage</b>{{heritage[notes.post]}}</div>
- <div class="log" v-for="b in history"><b>{{weekday(b)}} · {{b.time}} · {{b.who}}</b>{{b.text}}<p v-if="b.decision">→ {{b.decision}}</p></div>
+ <div class="log" v-for="b in [...history].reverse()"><b>{{weekday(b)}} · {{b.time}} · {{b.who}}</b>{{b.text}}<p v-if="b.decision">→ {{b.decision}}</p></div>
  <div v-if="run.post>=0&&run.post<3" class="log"><b>Echo · Community Inclusion</b>{{echo[run.post]}}</div>
+ </template>
  </template>
  <template v-else-if="modal==='CIVIC'">
  <div class="between"><b>Participation record</b><span class="badge">{{record.concern>=4?'Follow-up requested':record.concern>=2?'Under review':'Routine'}}</span></div>

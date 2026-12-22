@@ -59,9 +59,14 @@ export function sunday(s:Run,lines:Beat[],pause:object,record:ReturnType<typeof 
   ['Oliver',vi?'Oliver, read the opening hours out.':'Oliver, will you tell us what you can guarantee?']]
  if(!vi)witnesses.unshift(['Violet','Violet, will you read out the Thursday dates?'])
  if(vi&&(sat.kept||tue.source==='Club'))witnesses.push(['Treasurer','Will you read the bookings with me?'])
+ if(!vi&&sat.kept)witnesses.push(['Totals','Clerk, will you enter the anonymous totals without the names?'])
  witnesses.push(['Alone',vi?'I’ll do this bit myself.':'I’ll speak for myself.'])
  ask(k+'WITNESS',vi?'Who stands with me?':'Who can answer a question?',witnesses)
  switch(d.witness){
+  case 'Totals':
+   clerk(tue.visit==='Pub'?'Thursday lunches, including the meals taken downstairs. I’ll enter the full count without the names.':'The delivery log puts the van here at eight fifteen. The public sheet rounds that down to eight. I’ll enter the exact times without the names.')
+   n('The clerk draws a line through the space for a signature and initials it herself.')
+   break
   case 'Yusuf':
    say('Yusuf',vi?'I can tell you about our van. You’ll have to ask the others about theirs.':'Eight fifteen, except when you send someone to count it. Then it’s early.')
    if(fri.bay)n(fri.earlyBay||!vi?'Yusuf reads the exemption reference into the record.':'Yusuf gives Friday’s submission date.')
@@ -99,11 +104,12 @@ export function sunday(s:Run,lines:Beat[],pause:object,record:ReturnType<typeof 
  art='chamber7';place='At the lectern'
  if(vi&&!sat.first)say('Student','I was at the consultation. There was only one question on the form.')
  if(sat.first)n(vi?'The press benches are full. I’m up first.':'The press are still taking their coats off. You’re first.')
+ if(s.deadlines&&fri.slot==='Refused')n(vi?'The reporter has left a paper cup on her chair. I can see the little half-moon where she drank from it.':'The last reporter slips out as your name is called. The chair starts the clock.')
  if(sat.rehearsed)n(vi?'Fifty-eight seconds. Time to take a breath before the light goes green.':'The clerk’s stopwatch and yours agree to the second.')
  if(wed.filed)n(vi?'Margaret slips my corrected wording into the pack.':'Margaret has crossed out “originator” on the working copy. The original remains in CIVIC.')
  else if(vi)n('I can see “commissioned” upside down.')
  if(['Staff','Initialled'].includes(thu.hours))n('The clerk recognises her initials and waves the page through.')
- chair('Today’s recommendation concerns the permanent project. Interim accommodation would require a separate decision. No such decision is on today’s agenda.')
+ chair((fri.minutes==='Check'?'Six empty chairs have been removed from Friday’s attendance figure. Thank you. ':'')+'Today’s recommendation concerns the permanent project. Interim accommodation would require a separate decision. No such decision is on today’s agenda.')
  if(fri.submitted&&fri.rider){clerk(fri.rider);chair('Does that change your recommendation?')}
  seconds=60
  if(vi)ask('opening7','An opening sentence for the record?',[
@@ -192,7 +198,7 @@ export function sunday(s:Run,lines:Beat[],pause:object,record:ReturnType<typeof 
  switch(d.motion){
   case 'Abstain':clerk('Present, no vote.');break
   case 'Object':if(vi)v('Please leave the word “against” in. '+(fri.reverse?'I went to some trouble to get it on the form.':'It wasn’t on the form.'))
-   else clerk(sat.first?'Against. We’ll hear the other speaker before we put the motion.':'Against, motion carried.');break
+   else clerk(sat.first?'Against. We’ll hear the other speaker before we put the motion.':'Against. Your objection will be recorded.');break
   case 'A':
    if(vi){
     v('On Thursday I stood over a foil tray going cold at the foot of the stairs. We can keep saying Graham’s welcome. It’d be good if he could get in.')

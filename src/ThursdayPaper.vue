@@ -1,4 +1,5 @@
 <script setup>
+import {fields} from './evidence'
 import {question,reply,headlines} from './thursday'
 defineProps({id:String,quote:Number})
 </script>
@@ -16,7 +17,7 @@ defineProps({id:String,quote:Number})
     <path d="M23 21H226V72H23ZM90 72V146H192V72M142 125V88l9 9m-9-9-9 9M254 38h38v30h-38zM320 73h145v61H320zM430 73v61"/>
    </g>
    <g font-size="18" font-family="Georgia" fill="#225074" text-anchor="middle">
-    <text x="120" y="52">Entrance</text><text x="273" y="28">Bins</text><text x="380" y="109">Van</text>
+    <text x="120" y="52">Entrance</text><text x="273" y="28">Bins</text><text x="380" y="109">Bay</text>
     <text x="134" y="171">Keep clear</text><text x="250" y="274">High Street</text>
    </g>
   </svg>
@@ -31,20 +32,12 @@ defineProps({id:String,quote:Number})
   </template>
   <template v-else-if="id==='schedule'">
    <em>Greyford Connect · Public annex</em><h5>Service schedule</h5>
-   <div class="field">Preferred bidder <b>North Quay Partnerships</b></div>
-   <div class="field">Project adviser <b>R. Fenwick</b></div>
-   <div class="field">Premises available <b>Monday – Friday</b></div>
-   <div class="field highlight">Staffed help <b>Wednesday 10.00–12.00</b></div>
-   <div class="field">Commencement <b>To be confirmed</b></div>
+   <div class="field" v-for="[key,label,value] in fields.schedule" :key="key">{{label}} <b>{{value}}</b></div>
    <p>Minimum service upon opening. Additional hours by separate agreement.</p>
   </template>
   <template v-else>
    <em>Interests · Entry 041</em><h5>Declaration of interests</h5>
-   <div class="field">Declarant <b>R. Fenwick</b></div>
-   <div class="field">Role <b>Project adviser</b></div>
-   <div class="field highlight">Client <b>North Quay Partnerships</b></div>
-   <div class="field">Nature of interest <b>Consultancy fee received</b></div>
-   <div class="field">Filed <b>14 days before pack issue</b></div>
+   <div class="field" v-for="[key,label,value] in fields.declaration" :key="key">{{label}} <b>{{value}}</b></div>
    <p>Public copy · Declaration received and entered in the register.</p>
   </template>
  </template>

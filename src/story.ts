@@ -1,3 +1,4 @@
+import type {Point} from "./replay.ts"
 import type {ColdOpen} from './hypothetical.ts'
 import {sunday} from './sunday.ts'
 import {saturday} from './saturday.ts'
@@ -14,12 +15,12 @@ export const skills=['Reason','Empathy','Rhetoric','Nerve','Cynicism','Absurdity
 export const presets={Reporter:[3,2,1,2,1,1],'Local wit':[1,1,2,1,2,3]}
 export const echo=['Everyone gets a say.','Ask the regular users first.','Who decided that?','Skip']
 export function newRun(violet=false){
-  return {version:1,printRoom:true,hearingSkills:true,silenceLeft:17,violet,name:violet?'Violet Mercer':'Alex Taylor',title:'',background:violet?[0,0,0]:[1,0,0],points:[...presets.Reporter],choices:{} as Record<string,string>,at:0,post:-1,stamp:0}
+  return {version:1,registerPickup:true,deadlines:true,printRoom:true,hearingSkills:true,silenceLeft:17,violet,name:violet?'Violet Mercer':'Alex Taylor',title:'',background:violet?[0,0,0]:[1,0,0],points:[...presets.Reporter],choices:{} as Record<string,string>,at:0,post:-1,stamp:0}
 }
-export type Run=ReturnType<typeof newRun> & {trial?:number,coldOpen?:ColdOpen}
+export type Run=ReturnType<typeof newRun> & {trial?:number,coldOpen?:ColdOpen,pointsInTime?:Point[]}
 type Option=[string,string, string?]
 export type Exhibit = "a" | "b" | "pair" | "front" | "booking" | "back" | "diary" | "notice" | "crop" | "full" | "schedule" | "declaration" | "press" | "bulletin" | "sketch" | "trio" | "slips" | "survey" | "copy" | "gazette" | "summons" | "placards" | "hearing"
-export type Beat={day?:2|3|4|5|6|7,seconds?:number,hold?:boolean,panel?:'black'|'card'|'bird'|'report'|'paper'|'postcard',exhibit?:Exhibit,place:string,time:string,art:string,who:string,text:string,key?:string,options?:Option[],decision?:string,record?:boolean}
+export type Beat={day?:2|3|4|5|6|7,seconds?:number,hold?:boolean,projection?:string,panel?:'black'|'card'|'bird'|'report'|'paper'|'postcard',exhibit?:Exhibit,place:string,time:string,art:string,who:string,text:string,key?:string,options?:Option[],decision?:string,record?:boolean}
 export function script(s:Run){
  const c=s.choices, lines:Beat[]=[]
  let place='College reception',time=s.violet?'09.24':'09.17',art='desk'
@@ -44,7 +45,7 @@ export function script(s:Run){
  ['Work','I record people who worked at the yard.'],['Music','I help put gigs on upstairs at the Crown.'],['Query','I’d like to know who reads this.']])
  if(c['V1.FORM']==='Work')n('The printer gives me a badge that says INDUSTRY LIAISON. Dad’ll want to know if there’s a pension.')
  else m(c['V1.FORM']==='Music'?'Oh, good. You might know where our extension lead’s got to.':'At present, me. If you put that in the box, quite a few of us.')
- move('12.40','College corridor','desk')
+ move('12.40','College corridor','corridor')
  n('A photocopy of Greyford Connect, the council’s new proposal, curls away from the glass. A white rectangle occupies the corner where the pub should be.');show('b')
  o('We’ve got until Friday to put in what we’d like in the new place.')
  v('Could we have the old place in it?')
@@ -94,7 +95,7 @@ export function script(s:Run){
  else {m('Only if one of them seconds you.');n('She pushes the spare one out with her foot.')}
  n('The card comes out blank where your face should be.')
  m('Keep that out of the rain till your face comes through.')
- move('09.24','College corridor','desk')
+ move('09.24','College corridor','corridor')
  n('A woman in a dark coat takes your place. Out in the corridor Oliver flips between two pictures.');show('pair')
  o('That was The Library. They lost the grant. This one’s Greyford Connect. Everyone calls it the Hub.');show('pair')
  n('The people in the pictures have changed their clothes. The little girl on the bicycle hasn’t aged a day.');show('pair')
